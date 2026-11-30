@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.0) 2026-11-30
+
+- feat: Play **A Generated World** on first launch. The starter map has 99,931 locations. You can rename, move or delete it like any other map. ([#56](https://github.com/ohne-b/OhneGuessr/pull/56))
+- feat: Turn on **Share activity on Discord** under **Game** to show the menu, your solo movement mode or your current Country Streak. Friends see a **Free Download** button. Local Party and Challenges clear the activity. ([#57](https://github.com/ohne-b/OhneGuessr/pull/57))
+- feat: Choose an installation folder in Windows setup. Upgrades reuse that folder, and uninstall keeps your map library and settings. ([#54](https://github.com/ohne-b/OhneGuessr/pull/54))
+- feat: Jump about 100 metres forward or backward in Moving games with the Up and Down arrow keys. Change either shortcut under **Controls**. ([a5c7cd2](https://github.com/ohne-b/OhneGuessr/commit/a5c7cd2ecd6d2f64fc3c9d005ae52e7812294d27))
+- feat: Download OhneGuessr for Windows, macOS and Linux from the new project website. The updated guides cover installation, controls and troubleshooting. ([#55](https://github.com/ohne-b/OhneGuessr/pull/55), [#52](https://github.com/ohne-b/OhneGuessr/pull/52))
+- feat: Refresh the OhneGuessr logo in the launcher and desktop app icons. ([#43](https://github.com/ohne-b/OhneGuessr/pull/43))
+- fix: Move the desktop app to the stable Wails 3.1.0 release. ([#53](https://github.com/ohne-b/OhneGuessr/pull/53))
+
 ## [v0.2.3](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.2.3) — 2026-09-23
 
 - match GeoGuessr's map pan momentum with speed-dependent glide timing and smoother braking
