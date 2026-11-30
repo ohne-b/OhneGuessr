@@ -1,6 +1,6 @@
 ## Problem and change
 
-<!-- Explain the concrete problem and resulting behavior. Follow CONTRIBUTING.md;
+<!-- Explain the concrete problem and resulting behavior. Follow docs/CONTRIBUTING.md;
      keep this description current as the change evolves. -->
 
 ## Validation
@@ -21,6 +21,6 @@
 - Findings and resolutions (or no actionable findings):
 - Recheck after substantive fixes, if needed:
 
-<!-- Resolve blockers and satisfy CONTRIBUTING.md before marking ready.
+<!-- Resolve blockers and satisfy docs/CONTRIBUTING.md before marking ready.
      Disclose any compatibility or release requirements. Merge, release and
      deployment each need separate authorization. -->
