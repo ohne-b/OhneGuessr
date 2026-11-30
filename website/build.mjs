@@ -12,8 +12,6 @@ await mkdir(new URL('download/', output), { recursive: true });
 await cp(new URL('assets/', source), new URL('assets/', output), { recursive: true });
 for (const [from, to] of [
   ['images/ohneguessr-logo.svg', 'logo.svg'],
-  ['icons/download.svg', 'download.svg'],
-  ['icons/github.svg', 'github.svg'],
   ['vendor/manrope/Manrope-Variable.woff2', 'manrope.woff2'],
   ['vendor/manrope/LICENSE.txt', 'manrope-license.txt'],
 ]) {
