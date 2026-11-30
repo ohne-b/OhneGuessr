@@ -3,6 +3,7 @@
 ## [v0.3.1](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.1) 2026-11-30
 
 - fix: Enable Discord Rich Presence by default when no preference is saved. To turn it off, clear **Share activity on Discord** under **Game**. Updates keep your saved setting. ([#59](https://github.com/ohne-b/OhneGuessr/pull/59))
+- fix: Use the registered OhneGuessr icon for Discord activity to avoid a duplicate logo. ([#60](https://github.com/ohne-b/OhneGuessr/pull/60))
 
 ## [v0.3.0](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.0) 2026-11-30
 
