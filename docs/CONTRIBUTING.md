@@ -65,6 +65,12 @@ WebView storage. On macOS/Linux, use a disposable OS profile: `--data-dir` alone
 does not isolate WebView preferences. Network access and the single-instance
 lock still apply.
 
+Build the public website with `node website/build.mjs`. Serve `bin/website/`
+from any static web server. Run `node --test website/downloads.test.mjs` after
+building to check release selection and the bundled direct links.
+To publish it, dispatch [Deploy website](../.github/workflows/deploy-website.yml)
+on `main` after deployment is authorized.
+
 ## Branches and pull requests
 
 Start a `feat/` or `fix/` branch from current canonical `main`:
