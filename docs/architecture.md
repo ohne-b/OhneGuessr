@@ -1,191 +1,171 @@
-# Architecture and test ownership
+# Architecture and file formats
 
-OhneGuessr is a Wails desktop application with a Svelte frontend. `main.go`
-embeds the built frontend and calls `internal/desktop.Run`, which creates the
-backend, registers services, and opens the application windows.
+OhneGuessr is a Go/Wails desktop app with a Svelte frontend. `main.go` embeds
+`frontend/dist/` and calls `internal/desktop.Run` to create services and windows.
+Build and review instructions are in [Contributing](CONTRIBUTING.md).
 
-## Directory map
+## Code layout
 
-```text
-frontend/
-|-- src/
-|   |-- main.ts                  imports app/bootstrap.ts
-|   |-- vite-env.d.ts
-|   |-- app/
-|   |   |-- bootstrap.ts         route selection and lazy startup
-|   |   |-- route.ts
-|   |   |-- app.css              shared stylesheet import order
-|   |   |-- launcher/            window shell and feature composition
-|   |   `-- game/                GameApp.svelte and setup.ts
-|   |-- features/
-|   |   |-- game/                session, input, runtime, deck, scoring, HUD
-|   |   |-- map-library/         library UI, imports, folders, source policies
-|   |   |-- settings/            preferences, validation, controls, keybindings
-|   |   |-- updates/             update availability and action UI
-|   |   |-- challenges/
-|   |   |-- country-streak/
-|   |   |-- local-party/
-|   |   |-- map-making-app/
-|   |   |-- learnable-meta/
-|   |   `-- map-sync/            shared synchronization controls
-|   |-- extensions/              downloadable-plugin UI, API host, runtime
-|   |-- rendering/
-|   |   |-- map/                 MapLibre, providers, result layers
-|   |   `-- panorama/            OpenSV, capture, metadata, car mask
-|   |-- platform/               desktop services, HTTP, asset URLs
-|   |-- components/             reusable controls and shared plugin windows
-|   |-- styles/                 global themes, base styles, accent application
-|   `-- shared/                 geographic types and small DOM lookup helper
-|-- test/                       flat, prefixed frontend test files
-|-- bindings/                   generated, committed Wails bindings
-|-- public/                     stable static assets
-`-- dist/                       generated frontend; ignored by Git
+| Path | Contents |
+| --- | --- |
+| `frontend/src/app/` | Bootstrap, routes, launcher and game composition, global CSS import order |
+| `frontend/src/features/` | Game sessions, maps, settings, updates, built-in modes and sync |
+| `frontend/src/extensions/` | Downloadable-plugin UI, API host and runtime |
+| `frontend/src/rendering/` | MapLibre maps, OpenSV panoramas, capture, metadata and car mask |
+| `frontend/src/platform/` | Desktop calls, HTTP and asset URLs |
+| `frontend/src/components/`, `styles/`, `shared/` | Reusable controls, themes, geographic types and small helpers |
+| `frontend/bindings/` | Generated, committed Wails bindings |
+| `frontend/public/` | Static assets with stable public paths |
+| `internal/desktop/` | Wails setup, windows and native services |
+| `internal/backend/` | Map storage, index, folders, sampling, export, HTTP and sync coordination |
+| `internal/challenges/`, `local-party/`, `map-making-app/`, `learnable-meta/` | Built-in services and integrations, each under `internal/` |
+| `internal/pluginmanager/`, `pluginhost/` | Downloadable plugins and map-integration contracts |
+| `internal/httpjson/`, `mapfile/`, `plugintest/` | HTTP limits, atomic files and shared integration-test helpers |
+| `internal/updates/` | Platform updater |
+| `plugins/` | Published plugin source, manifests, compiled modules and registry |
+| `build/` | Wails tasks, platform packaging and release scripts |
 
-internal/
-|-- backend/                    map storage, HTTP routes, sync coordination
-|-- challenges/                 challenge files and desktop service
-|-- desktop/                    Wails composition, windows, native services
-|-- learnable-meta/              Learnable Meta client and synchronization
-|-- local-party/                 party service, sessions, and HTTP server
-|-- map-making-app/              Map Making App client and synchronization
-|-- pluginmanager/              downloadable-plugin catalog and installation
-|-- pluginhost/                 map integration contracts
-|-- plugintest/                 shared helpers for Go integration tests
-|-- httpjson/                   HTTP JSON and response limits
-|-- mapfile/                    map file and atomic write helpers
-`-- updates/                    platform update handling
+## Frontend
 
-plugins/                        published downloadable-plugin catalog
-|-- <id>/                       source, manifest, compiled index.js, tests
-|-- types/ohneguessr.d.ts        published frontend plugin API
-`-- registry.json               generated catalog with source checksums
+`app/` connects features. The launcher owns navigation, plugin pages, sync layout,
+map actions and file dispatch. The map library receives actions and file handlers;
+it does not choose which modes or integrations exist. Launcher navigation requests
+use `app/launcher/events.ts`.
 
-build/
-|-- Taskfile.yml                shared frontend/bindings build tasks
-|-- windows/                    executable metadata and NSIS packaging
-|-- linux/                      build task, release packages, package smoke check
-|-- darwin/                     app bundle task and release packages
-`-- release/                    updater signing and release file validation
-```
-
-## Frontend ownership
-
-`app/` connects features. The launcher owns its titlebar, navigation, plugin
-page, sync layout, map actions, and file dispatch. The map library receives
-actions and file handlers as props; it does not choose which game modes or
-file integrations the launcher offers. `app/launcher/events.ts` is the small
-navigation-request contract that features may import without importing the shell.
-
-Game responsibilities are split within `features/game/`:
+Within `features/game/`:
 
 | File | Responsibility |
 | --- | --- |
-| `session.ts` | Round progression, guesses, scoring, results, session effects. |
-| `runtime.ts` | Renderer instances, map/compass setup, live display settings. |
-| `input.ts` | Keyboard and compass actions, held-key cleanup. |
-| `deck.ts`, `round-preparation.ts` | Sampling, location replacement, panorama preparation and cancellation. |
-| `state.svelte.ts`, `ui.svelte.ts` | Game state and game UI state. |
-| `game-mode.svelte.ts` | Contract and active mode used by built-in game modes. |
+| `session.ts` | Progression, guesses, scoring and session effects |
+| `runtime.ts` | Renderer instances, maps, compass and live view settings |
+| `input.ts` | Shortcuts, compass input and held-key cleanup |
+| `deck.ts`, `round-preparation.ts` | Sampling, replacement locations, preparation and cancellation |
+| `state.svelte.ts`, `ui.svelte.ts` | Game and UI state |
+| `game-mode.svelte.ts` | Built-in mode contract and active mode |
 
-`app/game/setup.ts` connects these pieces to Challenges, Learnable Meta, and
-downloadable plugins. Preserve startup order: load initial data and integrations,
-create the panorama, activate extensions, create maps, attach settings/input
-listeners, then activate the requested game. Optional Learnable Meta startup
-failure must not prevent the game from starting.
+`app/game/setup.ts` connects modes and plugins. Keep startup order: load data and
+integrations, create the panorama, activate extensions, create maps, then attach
+settings/input listeners and start the game. Learnable Meta startup failure must
+not prevent a game.
 
-Features may reuse another feature's established contracts, such as `GameMode`
-and the map-source registry. Keep named integration registration in `app/`.
-Rendering modules should depend on their own definitions, `platform/`, and
-small shared types, without importing application shells or feature state.
-`components/`, `shared/`, and `styles/` should not become alternate homes for
-feature-specific code. Import implementations directly; no forwarding barrels
-are needed for the former root paths.
+Reuse existing contracts such as `GameMode` and map sources; register named
+integrations in `app/`. Rendering depends on its own definitions, `platform/`
+and shared types, not application shells or feature state. Import implementations
+directly, without forwarding barrels. Keep feature-specific code out of shared
+folders. Use type-only imports where appropriate; importing map configuration
+must not load MapLibre or create a renderer.
 
-Types and configuration live with their owners. Game rules and view options
-are in `features/game/`; preferences and keyboard defaults are in
-`features/settings/`; map providers and zoom defaults are in `rendering/map/`;
-theme definitions and accent application are in `styles/theme.ts`. Use
-`import type` for renderer contracts. Importing map configuration must not load
-MapLibre or construct a renderer.
+Settings and defaults live with their features; themes and accents live in
+`styles/theme.ts`. Reusable controls own their CSS, feature styles stay with
+features and launcher layouts stay in `app/launcher/`. Preserve the global CSS
+order in `app/app.css`. Plugin select, range, icon-button and spinner styles are
+loaded by `app/bootstrap.ts` for every window. Keep their classes and asset paths
+stable.
 
-## Appearance and state lifetime
+Importing `features/settings/store.svelte.ts` loads preferences and applies the
+theme. Its setup function synchronizes desktop/storage events. Preserve that timing.
+Keep additional-plugin state mounted across Core/Additional tab changes so drafts,
+catalog state and pending actions survive navigation. Preserve other page drafts too.
 
-Reusable controls keep their styles in their `.svelte` files. Feature layout
-styles stay with the feature; shell layouts stay in `app/launcher/`. The import
-order in `app/app.css` preserves the existing global cascade.
+## Backend and compatibility
 
-DOM-based plugins use the global classes supplied by select, range, icon-button,
-and spinner components. Their eager imports in `app/bootstrap.ts` make these
-styles available in every window, including windows that do not render those
-Svelte controls. Keep the class names and public asset paths stable.
+Keep map storage in `internal/backend`: construction in `backend.go`, data paths
+in `config.go`, routes in `routes.go`, sync in `sync.go`, index validation in
+`manifest.go` and file operations in `storage.go`, `folders.go`, `paths.go`,
+`sampling.go` and `export.go`.
 
-`features/settings/store.svelte.ts` loads preferences and applies the theme
-when imported. Its explicit synchronization setup handles desktop events and
-browser storage changes. Preserve this initialization timing when moving code.
-The additional-plugin state owner stays mounted across Core/Additional tab
-changes so catalog state, drafts, and in-flight actions survive navigation.
-Other page drafts likewise retain their existing lifetime.
+Map integrations use `pluginhost.Host`. `WithLibrary` access is valid only inside
+its callback. Preserve locking, atomic writes, rollback and cancellation.
+Sync publishes against the latest library state so concurrent edits survive.
+Map Making App downloads use at most ten concurrent requests. Failed downloads
+retain the last good file; launcher names and folders can override synced ones.
 
-## Go ownership and compatibility
+`internal/pluginmanager` owns catalog fetching, installs/removal, enabled state,
+settings, validation and checksums. Keep service names, public methods, JSON fields,
+limits and validation stable. Moving a Go service package changes its Wails binding
+IDs: regenerate bindings and rebuild both sides together. Built-in frontend
+features belong in `features/`; their Go services belong directly under `internal/`.
 
-`internal/backend` remains one package. `backend.go` owns construction and
-shutdown; `config.go` resolves the data directory; `routes.go` owns HTTP routing;
-`sync.go` coordinates background synchronization. `manifest.go` owns map-index
-validation and persistence, while `storage.go`, `folders.go`, `paths.go`,
-`sampling.go`, and `export.go` own their respective map operations.
+Released clients fetch the plugin catalog directly from GitHub `main`.
+Paths, IDs, API version and checksum format are compatibility requirements;
+see the [plugin guide](../plugins/README.md).
 
-Map integrations use the existing `pluginhost.Host` contract. Library access
-through `WithLibrary` is valid only inside its callback. Preserve locking,
-atomic writes, rollback behavior, and cancellation when changing storage or
-sync code. File organization does not require new packages or exported helpers.
+Country Streak classifies coordinates in the renderer using bundled Natural Earth
+1:50m boundaries, with no reverse-geocoding request. Points outside all polygons
+resolve to the nearest country edge. Flags use `/flags/<ISO_A2>.svg`.
 
-`internal/pluginmanager` also remains one package. `service.go` constructs the
-service; `catalog.go` fetches the curated catalog; `install.go` installs, removes,
-and reads installed modules; `state.go` owns enabled state and private settings;
-`manifest.go` owns payload types, validation, and checksums. Keep the Wails
-service names, public methods, JSON fields, limits, and validation behavior stable.
+## File formats
 
-Built-in frontend functionality lives in `features/`. Its Go services live in
-packages directly under `internal/`, such as `challenges/` and `local-party/`,
-with tests beside their implementations. Moving a Go service package changes
-its generated Wails binding IDs; regenerate bindings and rebuild the frontend
-together with the backend when changing those paths.
+### Maps
 
-Root `plugins/` is the published downloadable catalog.
-Released clients fetch `/plugins/registry.json`, `/plugins/<id>/manifest.json`,
-and `/plugins/<id>/index.js`. Keep these paths, IDs, API version, and checksum
-format compatible. See [the plugin guide](../plugins/README.md).
+Imports accept an array or an object containing `customCoordinates`:
 
-## Test ownership
+```json
+[
+  { "lat": 48.8584, "lng": 2.2945, "heading": 0, "pitch": 0, "zoom": 1 }
+]
+```
 
-| Code under test | Test location |
-| --- | --- |
-| Frontend application and built-in features | `frontend/test/*.test.ts`; flat names with `app-`, `game-`, `maps-`, `feature-`, or `plugin-` prefixes. |
-| Downloadable plugins | `plugins/<id>/*.test.js`, beside the owning plugin. |
-| Go packages and built-in services | `*_test.go` beside the implementation in the same package directory. |
+Coordinates must be finite numbers. `panoid` (or `panoId`), heading, pitch and
+zoom are optional. Map Making App entries may put coordinates under `location`;
+their flags control whether to skip an entry and whether its panorama ID is used.
+Keep frontend import and backend sampling interpretation consistent.
 
-Frontend tests import source through `@/`, for example
-`@/features/game/deck.js`. Vitest discovers both flat frontend tests and
-downloadable-plugin tests. Keep Go tests colocated so they can exercise package
-internals without exporting implementation details for a centralized test folder.
-Reuse `internal/plugintest` where its existing helpers fit.
+`maps/maps.json` is the authoritative library index. Files added or renamed
+outside the app are not reconciled. Export includes map JSON and folder structure,
+excluding sync credentials and internal metadata.
+
+### Challenges
+
+`.ohne` v1 is UTF-8 JSON, limited to 5 MiB and 10,000 rounds:
+
+```json
+{
+  "format": "ohneguessr.challenge",
+  "version": 1,
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "mapName": "A Community World",
+  "rules": { "movement": "moving", "timerSeconds": null, "scoreScaleKm": 14916.862 },
+  "rounds": [{
+    "lat": 48.8584,
+    "lng": 2.2945,
+    "panoId": "...",
+    "heading": 120,
+    "pitch": 0,
+    "zoom": 1,
+    "challengerGuess": { "lat": 48.86, "lng": 2.31 }
+  }]
+}
+```
+
+Rounds are ordered and rules are locked during play. Scores and distances are
+recalculated from guesses; `challengerGuess: null` means a timeout. Version 1 uses
+Google Street View, preferring panorama IDs with coordinates as fallback.
+
+## Tests
+
+Frontend tests live in `frontend/test/*.test.ts`, with flat `app-`, `game-`,
+`maps-`, `feature-` or `plugin-` names. They import source through `@/`, such as
+`@/features/game/deck.js`. Vitest also runs `plugins/<id>/*.test.js`.
+
+Go tests live beside their packages. Reuse `internal/plugintest` where it fits;
+do not export internals just to test from a central folder. Sampling benchmarks:
+`go test ./internal/backend -run '^$' -bench BenchmarkSampleMapLocations -benchmem`.
 
 ## Release scripts
 
-`.github/workflows/release.yml` owns job ordering, runner setup, version and
-artifact names, secrets, and upload to the existing draft release. It checks out
-the requested tag wherever repository scripts are needed. Scripts run from the
-repository root and receive the workflow's existing environment values:
+[release.yml](../.github/workflows/release.yml) owns job order, runners, versions,
+artifact names, secrets and uploads. It checks out the requested tag. Scripts
+run from the repository root with these workflow inputs:
 
-| Script | Inputs | Result |
+| Script | Inputs | Output |
 | --- | --- | --- |
-| `build/linux/package-release.sh` | Built `bin/OhneGuessr`; `RELEASE_VERSION`, `APPIMAGE_NAME`, `DEB_NAME`, `LINUXDEPLOY_SHA256`, `GITHUB_WORKSPACE`. | Staged Debian/AppDir trees and verified `.deb`/AppImage files in `release/`. |
-| `build/linux/smoke-release.sh` | Downloaded Linux artifacts; `RELEASE_VERSION`, `APPIMAGE_NAME`, `DEB_NAME`, `GITHUB_WORKSPACE`; fresh Linux runner. | DEB upgrade checks and AppImage launch check. |
-| `build/darwin/package-release.sh` | Signed universal `bin/OhneGuessr.app`; `DMG_NAME`, `UPDATE_NAME`, `RUNNER_TEMP`. | Verified DMG and updater archive in `release/`. |
-| `build/release/sign.ps1` | Downloaded artifacts; `RELEASE_TAG`, `RELEASE_VERSION`, `SETUP_NAME`, `PORTABLE_NAME`, `MAC_UPDATE_NAME`, `DEB_NAME`, `RUNNER_TEMP`, updater key pair. Requires PowerShell 7 and OpenSSL. | `latest.json` with signed SHA-256 digests and `SHA256SUMS.txt`. |
-| `build/release/validate.sh` | Completed `release/`; `RELEASE_VERSION`; Bash and jq. | Exact artifact-set and Linux updater metadata checks. |
+| `build/linux/package-release.sh` | `bin/OhneGuessr`, `RELEASE_VERSION`, `APPIMAGE_NAME`, `DEB_NAME`, `LINUXDEPLOY_SHA256`, `GITHUB_WORKSPACE` | Staged Debian/AppDir trees and verified DEB/AppImage in `release/` |
+| `build/linux/smoke-release.sh` | Downloaded packages, `RELEASE_VERSION`, `APPIMAGE_NAME`, `DEB_NAME`, `GITHUB_WORKSPACE`, fresh Linux runner | DEB upgrade checks and AppImage launch check |
+| `build/darwin/package-release.sh` | Signed universal app, `DMG_NAME`, `UPDATE_NAME`, `RUNNER_TEMP` | Verified DMG and updater archive in `release/` |
+| `build/release/sign.ps1` | Artifacts, `RELEASE_TAG`, `RELEASE_VERSION`, `SETUP_NAME`, `PORTABLE_NAME`, `MAC_UPDATE_NAME`, `DEB_NAME`, `RUNNER_TEMP`, updater key pair; PowerShell 7 and OpenSSL | Signed digests in `latest.json` and `SHA256SUMS.txt` |
+| `build/release/validate.sh` | Completed `release/`, `RELEASE_VERSION`, Bash and jq | Exact artifact-set and Linux updater metadata checks |
 
-The workflow supplies `UPDATE_PRIVATE_KEY` from its secret and checks it against
-`UPDATE_PUBLIC_KEY`. Preserve updater metadata fields, including legacy setup
-and portable entries, when editing the signing script. Shell scripts use LF
-line endings through `.gitattributes` and are invoked explicitly with Bash.
+The workflow gets `UPDATE_PRIVATE_KEY` from its secret and checks it against
+`UPDATE_PUBLIC_KEY`. Keep legacy setup/portable manifest fields. Shell scripts
+use LF through `.gitattributes` and run explicitly with Bash.

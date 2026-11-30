@@ -1,24 +1,34 @@
-# Additional plugins
+# Writing plugins
 
-This directory is the published catalog for optional renderer plugins. Released
-OhneGuessr clients download `registry.json`, each plugin's `manifest.json`, and
-its compiled `index.js` directly from this GitHub path, so the directory layout
-is a compatibility boundary.
+For installing plugins, see the [user guide](../docs/usage.md#additional-plugins).
+For contribution and review requirements, see [Contributing](../docs/CONTRIBUTING.md).
 
-Plugins are trusted ES modules that default-export `activate(api)`. The API in
-`types/ohneguessr.d.ts` supplies shared in-game window and HUD button styles plus
-private game capabilities; plugins also have normal browser API and DOM access.
+Each downloadable plugin lives in `plugins/<id>/`. It has a `manifest.json`,
+TypeScript source in `src/index.ts` and a generated `index.js`. The module
+default-exports `activate(api)`; the API is defined in
+[types/ohneguessr.d.ts](types/ohneguessr.d.ts).
 
-Edit `*/src/index.ts` and `*/manifest.json`, then run:
+Use the API's shared game-window and HUD controls. Plugins run as trusted code
+with browser API, DOM and game access; they are not sandboxed. Keep credentials
+out of source and manifests.
 
-```sh
+After editing source or a manifest, run from the repository root:
+
+```powershell
 npm --prefix plugins run build
+npm --prefix plugins run check
+npm --prefix frontend test
 ```
 
-The build updates the committed `index.js` files and checksum-bearing
-`registry.json`. Built-in game modes and map integrations have their frontend
-code in `frontend/src/features/` and their Go services in individual packages
-directly under `internal/`.
-The app's downloadable-plugin catalog UI and renderer host live in
-`frontend/src/extensions/`; UI shared with built-in features lives in
-`frontend/src/components/`.
+Commit the generated entry points and `registry.json` with the source. Build
+updates the registry checksums; check verifies types and generated files.
+Tests belong beside their plugin as `*.test.js` and run with the frontend suite.
+
+Released clients download `registry.json`, `<id>/manifest.json` and
+`<id>/index.js` directly from this directory on GitHub `main`. Preserve those
+paths, plugin IDs, API version and checksum format. Merging catalog changes
+affects released clients without an application release.
+
+Built-in modes and sync integrations live in `frontend/src/features/` with Go
+services under `internal/`. The downloadable-plugin host lives in
+`frontend/src/extensions/`; shared UI lives in `frontend/src/components/`.
