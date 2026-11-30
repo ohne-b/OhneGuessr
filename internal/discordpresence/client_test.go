@@ -54,7 +54,6 @@ func expectActivity(t *testing.T, conn net.Conn, details, state string) {
 	if details != "" {
 		want = map[string]any{
 			"type": float64(0), "details": details,
-			"assets":  map[string]any{"large_image": "ohneguessr-icon", "large_text": "OhneGuessr"},
 			"buttons": []any{map[string]any{"label": "Free Download", "url": "https://ohne-b.github.io/OhneGuessr/download/"}},
 		}
 		if state != "" {

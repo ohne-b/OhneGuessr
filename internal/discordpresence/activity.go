@@ -40,7 +40,6 @@ func (a Activity) command(nonce int) ([]byte, error) {
 	if a.details != "" {
 		activity = map[string]any{
 			"type": 0, "details": a.details,
-			"assets":  map[string]string{"large_image": "ohneguessr-icon", "large_text": "OhneGuessr"},
 			"buttons": []map[string]string{{"label": "Free Download", "url": "https://ohne-b.github.io/OhneGuessr/download/"}},
 		}
 		if a.state != "" {
