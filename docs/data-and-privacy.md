@@ -33,10 +33,10 @@ leave the map data folder in place.
 
 ## Network access
 
-Turn on **Share activity on Discord** under **Game** to show the menu, solo movement
-mode or current Country Streak on your Discord profile. The app sends this activity
-to the Discord desktop client running on your computer. Sharing starts off and the
-activity clears during Local Party and Challenges.
+Discord sharing is on by default. When the Discord desktop client is running,
+OhneGuessr shares the menu, solo movement mode or current Country Streak and
+clears the activity during Local Party and Challenges. To turn sharing off,
+clear **Share activity on Discord** under **Game**. Updates keep your saved choice.
 
 Street View loads from Google. The guess map loads tiles from the selected map
 provider. These services receive requests for the locations you view. Local map
