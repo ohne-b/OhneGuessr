@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.3.1](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.1) 2026-11-30
+
+- fix: Enable Discord Rich Presence by default when no preference is saved. To turn it off, clear **Share activity on Discord** under **Game**. Updates keep your saved setting. ([#59](https://github.com/ohne-b/OhneGuessr/pull/59))
+
 ## [v0.3.0](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.0) 2026-11-30
 
 - feat: Play **A Generated World** on first launch. The starter map has 99,931 locations. You can rename, move or delete it like any other map. ([#56](https://github.com/ohne-b/OhneGuessr/pull/56))

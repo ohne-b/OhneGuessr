@@ -3,8 +3,10 @@ import { DEFAULT_LAUNCHER_THEME, LAUNCHER_THEMES } from '@/styles/theme.js';
 import { DEFAULT_SETTINGS, normalizeSettings } from '@/features/settings/settings.js';
 
 describe('normalizeSettings', () => {
-  it('requires an explicit opt-in to Discord sharing', () => {
-    expect(normalizeSettings({}).discordSharing).toBe(false);
+  it('enables Discord sharing by default and respects the saved preference', () => {
+    expect(normalizeSettings(null).discordSharing).toBe(true);
+    expect(normalizeSettings({ movement: 'nm' }).discordSharing).toBe(true);
+    expect(normalizeSettings({ discordSharing: false }).discordSharing).toBe(false);
     expect(normalizeSettings({ discordSharing: 'true' }).discordSharing).toBe(false);
     expect(normalizeSettings({ discordSharing: true }).discordSharing).toBe(true);
   });
