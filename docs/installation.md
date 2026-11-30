@@ -12,7 +12,10 @@ Choose the file for your system; `VERSION` below is the release number.
 ## Windows
 
 Run the setup EXE, then open OhneGuessr from Start. Setup installs for your user
-and runs Microsoft's WebView2 installer if the runtime is missing.
+in `%LOCALAPPDATA%\Programs\OhneGuessr` by default. For a new installation, you can
+choose another empty folder your account can write to. Setup and updates reuse
+an existing installation's folder; maps and settings stay in AppData.
+Setup runs Microsoft's WebView2 installer if the runtime is missing.
 
 For use without installation, download `OhneGuessr-VERSION-windows-x64.exe`.
 It still needs WebView2 and uses the same [data folder](data-and-privacy.md) as

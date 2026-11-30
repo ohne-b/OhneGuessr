@@ -74,6 +74,9 @@ jobs:
         run: |
           go tool wails3 task windows:package VERSION=0.0.0
           Get-Item bin/OhneGuessr.exe, bin/OhneGuessr-amd64-installer.exe
+      - name: Check installer behavior
+        shell: powershell
+        run: ./build/windows/nsis/test-installer.ps1
       - run: go test ./...
       - uses: actions/upload-artifact@v7
         with:

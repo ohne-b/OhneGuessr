@@ -140,6 +140,9 @@ jobs:
           Copy-Item bin/OhneGuessr.exe "release/$env:PORTABLE_NAME"
           Copy-Item bin/OhneGuessr-amd64-installer.exe "release/$env:SETUP_NAME"
           Get-Item "release/$env:PORTABLE_NAME", "release/$env:SETUP_NAME"
+      - name: Check installer behavior
+        shell: powershell
+        run: ./build/windows/nsis/test-installer.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: windows

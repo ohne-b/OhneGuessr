@@ -39,7 +39,8 @@ tasks:
           VERSION: '{{.VERSION}}'
     cmds:
       - go tool wails3 generate webview2bootstrapper -dir .
-      - makensis -DINFO_PRODUCTVERSION={{.VERSION}} -DARG_WAILS_AMD64_BINARY="{{.ROOT_DIR}}\{{.BIN_DIR}}\{{.APP_NAME}}.exe" project.nsi
+      - powershell -NoProfile -ExecutionPolicy Bypass -File write-artwork.ps1 -OutputDirectory "{{.ROOT_DIR}}\{{.BIN_DIR}}\installer"
+      - makensis -DINFO_PRODUCTVERSION={{.VERSION}} -DARG_WAILS_AMD64_BINARY="{{.ROOT_DIR}}\{{.BIN_DIR}}\{{.APP_NAME}}.exe" -DARG_ARTWORK_DIR="{{.ROOT_DIR}}\{{.BIN_DIR}}\installer" project.nsi
     vars:
       VERSION: '{{.VERSION | default "0.0.0"}}'
 

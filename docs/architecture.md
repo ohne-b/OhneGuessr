@@ -162,6 +162,19 @@ do not export internals just to test from a central folder. Sampling benchmarks:
 
 ## Release scripts
 
+The Windows NSIS installer uses a per-user writable folder and records
+`InstallLocation` in its existing HKCU uninstall key. Upgrades also recognise the
+`DisplayIcon` path written by older installers and keep that location. The Wails
+updater replaces the running executable in place; keep its signed binary payload
+and manifest compatible with released clients. Uninstall removes only managed
+app files, never the selected directory's other contents or the AppData folder.
+Setup refuses elevated launches so its write check matches normal app permissions.
+Run `build/windows/nsis/test-installer.ps1` from an unelevated PowerShell session
+to check setup and upgrades with temporary payloads and unique test registry keys.
+On an elevated runner it checks rejection before any installation instead and
+reports the path tests as skipped. Artwork is generated from `build/appicon.png`
+during packaging.
+
 [release.yml](../.github/workflows/release.yml) owns job order, runners, versions,
 artifact names, secrets and uploads. It checks out the requested tag. Scripts
 run from the repository root with these workflow inputs:
