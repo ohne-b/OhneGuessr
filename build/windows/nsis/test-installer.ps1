@@ -43,6 +43,16 @@ try {
     & $compiler /V2 "-DPRODUCT_NAME=$product" "-DCHALLENGE_EXTENSION=$extension" '-DINFO_PRODUCTVERSION=1.0.0' "-DARG_WAILS_AMD64_BINARY=$payload" "-DARG_WEBVIEW2_BOOTSTRAPPER=$payload" "-DARG_ARTWORK_DIR=$stage" "-DARG_OUTPUT=$setup" (Join-Path $PSScriptRoot 'project.nsi')
     Assert-True ($LASTEXITCODE -eq 0) 'Fixture installer compilation failed.'
 
+    $principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Run-Setup $setup "/S /D=$custom" $false
+        Assert-True (!(Test-Path -LiteralPath $custom)) 'Elevated setup created an installation folder.'
+        Assert-True ($null -eq (Read-Location)) 'Elevated setup wrote installation state.'
+        Write-Output 'PASS: elevated setup is refused before changing files or registration.'
+        Write-Output 'SKIPPED: path and upgrade cases require an unelevated PowerShell session.'
+        return
+    }
+
     Write-Output 'Checking new installation in a custom folder.'
     Run-Setup $setup "/S /D=$custom"
     Assert-True ((Read-Location) -eq $custom) 'Custom installation folder was not recorded.'

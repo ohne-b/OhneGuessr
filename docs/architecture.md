@@ -160,9 +160,12 @@ The Windows NSIS installer uses a per-user writable folder and records
 updater replaces the running executable in place; keep its signed binary payload
 and manifest compatible with released clients. Uninstall removes only managed
 app files, never the selected directory's other contents or the AppData folder.
-`build/windows/nsis/test-installer.ps1` checks setup and upgrade behaviour with
-temporary payloads and unique test registry keys. Artwork is generated from
-`build/appicon.png` during packaging.
+Setup refuses elevated launches so its write check matches normal app permissions.
+Run `build/windows/nsis/test-installer.ps1` from an unelevated PowerShell session
+to check setup and upgrades with temporary payloads and unique test registry keys.
+On an elevated runner it checks rejection before any installation instead and
+reports the path tests as skipped. Artwork is generated from `build/appicon.png`
+during packaging.
 
 [release.yml](../.github/workflows/release.yml) owns job order, runners, versions,
 artifact names, secrets and uploads. It checks out the requested tag. Scripts

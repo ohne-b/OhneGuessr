@@ -83,6 +83,13 @@ Var PreviousLocation
 Function .onInit
   SetShellVarContext current
   SetRegView 64
+  System::Call 'shell32::IsUserAnAdmin() i.r0'
+  ${If} $0 != 0
+    IfSilent +2
+    MessageBox MB_ICONSTOP "Run setup normally, without 'Run as administrator'. This per-user installation must also be writable when OhneGuessr runs without administrator privileges."
+    SetErrorLevel 1
+    Abort
+  ${EndIf}
   ${IfNot} ${AtLeastWin10}
     MessageBox MB_ICONSTOP "${PRODUCT_NAME} requires Windows 10 or later."
     Abort
