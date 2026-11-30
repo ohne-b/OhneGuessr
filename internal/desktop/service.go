@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/ohne-b/OhneGuessr/internal/backend"
+	"github.com/ohne-b/OhneGuessr/internal/discordpresence"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -32,6 +33,9 @@ type DesktopService struct {
 	game                  *application.WebviewWindow
 	gameMap               string
 	gameTarget            string
+	publishPresence       func(discordpresence.Activity)
+	discordSharing        bool
+	gameActivity          discordpresence.Activity
 }
 
 func (d *DesktopService) shutdown() {
@@ -75,8 +79,7 @@ func (d *DesktopService) launchGame(targetURL, mapID string) error {
 	if game != nil {
 		sameTarget := d.gameTarget == targetURL
 		if !sameTarget {
-			d.gameMap = mapID
-			d.gameTarget = targetURL
+			d.setGameTargetLocked(mapID, targetURL)
 		}
 		d.mu.Unlock()
 		if !sameTarget {
@@ -114,16 +117,14 @@ func (d *DesktopService) launchGame(targetURL, mapID string) error {
 		},
 	})
 	d.game = game
-	d.gameMap = mapID
-	d.gameTarget = targetURL
+	d.setGameTargetLocked(mapID, targetURL)
 	d.mu.Unlock()
 
 	game.OnWindowEvent(events.Common.WindowClosing, func(*application.WindowEvent) {
 		d.mu.Lock()
 		if d.game == game {
 			d.game = nil
-			d.gameMap = ""
-			d.gameTarget = ""
+			d.setGameTargetLocked("", "")
 		}
 		d.mu.Unlock()
 		d.stopExclusiveSession()

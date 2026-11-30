@@ -17,6 +17,7 @@ Build and review instructions are in [Contributing](CONTRIBUTING.md).
 | `frontend/bindings/` | Generated, committed Wails bindings |
 | `frontend/public/` | Static assets with stable public paths |
 | `internal/desktop/` | Wails setup, windows and native services |
+| `internal/discordpresence/` | Public activity text and local Discord IPC connection |
 | `internal/backend/` | Map storage, index, folders, sampling, export, HTTP and sync coordination |
 | `internal/challenges/`, `local-party/`, `map-making-app/`, `learnable-meta/` | Built-in services and integrations, each under `internal/` |
 | `internal/pluginmanager/`, `pluginhost/` | Downloadable plugins and map-integration contracts |

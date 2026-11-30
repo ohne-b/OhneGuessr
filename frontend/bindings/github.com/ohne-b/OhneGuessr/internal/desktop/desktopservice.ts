@@ -33,6 +33,14 @@ export function LaunchMap(mapID: string, mode: string): $CancellablePromise<void
     return $Call.ByID(539037558, mapID, mode);
 }
 
+export function SetDiscordGame(mapID: string, mode: string, movement: string, streak: number): $CancellablePromise<void> {
+    return $Call.ByID(1682359301, mapID, mode, movement, streak);
+}
+
+export function SetDiscordSharing(enabled: boolean): $CancellablePromise<void> {
+    return $Call.ByID(130993457, enabled);
+}
+
 export function SetGameFullscreen(enabled: boolean): $CancellablePromise<$models.GameWindowState> {
     return $Call.ByID(1948965566, enabled);
 }
