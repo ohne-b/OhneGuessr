@@ -115,6 +115,13 @@ Keep frontend import and backend sampling interpretation consistent.
 outside the app are not reconciled. Export includes map JSON and folder structure,
 excluding sync credentials and internal metadata.
 
+The first launch with no `maps/` directory creates a library containing
+**A Generated World**. Later launches open the existing library, even if it is
+empty. The bundled gzip contains the original [global map JSON from
+ohne-b/geoguessr-maps](https://github.com/ohne-b/geoguessr-maps/blob/a5a4df95806ecc943c19a67ccfc3bf054c3199a8/maps/global/global.json).
+It was generated with [Vali](https://github.com/slashP/Vali) and includes road
+metadata from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
 ### Challenges
 
 `.ohne` v1 is UTF-8 JSON, limited to 5 MiB and 10,000 rounds:
