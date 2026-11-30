@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -19,6 +20,15 @@ func TestStarterMapFirstLaunchAndRemoval(t *testing.T) {
 	maps := storageManifest(t, app.maps).Maps
 	if len(maps) != 1 || maps[0].Name != "A Generated World" || len(maps[0].Source) != 0 {
 		t.Fatalf("new library = %+v", maps)
+	}
+	raw, err := os.ReadFile(filepath.Join(app.maps.dir, maps[0].File))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var metadata struct{ Attribution string }
+	if err := json.Unmarshal(raw, &metadata); err != nil || !strings.Contains(metadata.Attribution, "OpenStreetMap contributors") ||
+		!strings.Contains(metadata.Attribution, "https://opendatacommons.org/licenses/odbl/1-0/") {
+		t.Fatalf("starter map attribution = %q, %v", metadata.Attribution, err)
 	}
 	endpoint := "/api/maps/" + maps[0].ID
 	response := perform(app.Handler(), localRequest(http.MethodPost, endpoint+"/rounds", `{"count":5}`))

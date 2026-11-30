@@ -119,8 +119,9 @@ The first launch with no `maps/` directory creates a library containing
 **A Generated World**. Later launches open the existing library, even if it is
 empty. The bundled gzip contains the original [global map JSON from
 ohne-b/geoguessr-maps](https://github.com/ohne-b/geoguessr-maps/blob/a5a4df95806ecc943c19a67ccfc3bf054c3199a8/maps/global/global.json).
-It was generated with [Vali](https://github.com/slashP/Vali) and includes road
-metadata from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+The installed file wraps that array in `customCoordinates` so its attribution
+travels with exports. The map was generated with [Vali](https://github.com/slashP/Vali)
+and includes road metadata from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 ### Challenges
 

@@ -15,6 +15,10 @@ import (
 //go:embed a-generated-world.json.gz
 var starterWorldGzip string
 
+const starterMapHeader = `{
+  "attribution": "Road metadata © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), licensed under ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/).",
+  "customCoordinates": `
+
 func createStarterLibrary(dir string) error {
 	parent := filepath.Dir(dir)
 	if err := os.MkdirAll(parent, 0o755); err != nil {
@@ -37,7 +41,7 @@ func createStarterLibrary(dir string) error {
 	if err != nil {
 		return err
 	}
-	_, copyErr := io.Copy(file, reader)
+	_, copyErr := io.Copy(file, io.MultiReader(strings.NewReader(starterMapHeader), reader, strings.NewReader("}\n")))
 	if err := errors.Join(copyErr, file.Close()); err != nil {
 		return err
 	}
