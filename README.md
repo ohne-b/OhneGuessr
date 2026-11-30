@@ -16,8 +16,8 @@ Maps and settings stay on your computer; Street View and map tiles need internet
 
 ## Get started
 
-Download OhneGuessr for Windows, macOS or Linux from
-[Releases](https://github.com/ohne-b/OhneGuessr/releases).
+[Download OhneGuessr](https://ohne-b.github.io/OhneGuessr/download/) for Windows,
+macOS or Linux.
 The [installation guide](docs/installation.md) explains which file to use.
 
 [Documentation](docs/README.md) covers maps, games, plugins and troubleshooting.

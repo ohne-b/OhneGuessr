@@ -1,0 +1,13 @@
+OhneGuessr logo and interface
+Copyright 2026 OhneB. PolyForm Noncommercial License 1.0.0.
+https://github.com/ohne-b/OhneGuessr/blob/main/LICENSE.md
+
+The world map uses Natural Earth 1:50m country boundaries, public domain.
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Platform, GitHub and download icons: Font Awesome Free 6.7.2 by Fonticons, Inc., CC BY 4.0.
+https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs
+https://creativecommons.org/licenses/by/4.0/
+Full notice: platforms/LICENSE.txt
+
+Manrope is distributed under the SIL Open Font License. See manrope-license.txt.
