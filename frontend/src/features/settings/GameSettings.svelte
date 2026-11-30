@@ -2,6 +2,7 @@
   import CustomNumberInput from '../../components/CustomNumberInput.svelte';
   import SettingsPage from './SettingsPage.svelte';
   import SegmentedControl from '../../components/SegmentedControl.svelte';
+  import ToggleSwitch from '../../components/ToggleSwitch.svelte';
   import { settings, updateSettings } from './store.svelte.js';
   import type { MovementMode } from '../../rendering/panorama/panorama.js';
   import type { ScoringMode } from '../game/types.js';
@@ -132,4 +133,10 @@
       onchange={(value) => updateSettings({ movement: value as MovementMode })}
     />
   </div>
+  <ToggleSwitch
+    checked={settings.discordSharing}
+    onchange={(event) => updateSettings({ discordSharing: event.currentTarget.checked })}
+  >
+    <span>Share activity on Discord</span>
+  </ToggleSwitch>
 </SettingsPage>

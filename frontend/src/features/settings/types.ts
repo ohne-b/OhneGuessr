@@ -14,6 +14,7 @@ export interface Settings {
   mapZoomSpeed: number;
   streetViewZoomedOut: boolean;
   hideCar: boolean;
+  discordSharing: boolean;
   movement: MovementMode;
   scoring: ScoringMode;
   keybindings?: Record<string, string[]>;

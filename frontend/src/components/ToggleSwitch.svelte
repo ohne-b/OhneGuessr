@@ -79,4 +79,8 @@
     transform: translateX(22px);
     background: var(--accent-ink);
   }
+  .setting-toggle input:focus-visible + .switch {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 </style>

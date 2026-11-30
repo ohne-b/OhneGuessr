@@ -14,6 +14,7 @@
   import ControlsSettings from '../../features/settings/ControlsSettings.svelte';
   import { initSettingsSync, settings } from '../../features/settings/store.svelte.js';
   import UpdatePanel from '../../features/updates/UpdatePanel.svelte';
+  import { setDiscordSharing } from '../../features/discord-presence/client.js';
 
   type Page = 'maps' | 'plugins' | 'game' | 'display' | 'controls';
 
@@ -31,6 +32,8 @@
   let pluginMessage = $state('');
   let roundsDraft = $state(roundPresets.includes(settings.rounds) ? '7' : settings.rounds);
   let timerDraft = $state(timerPresets.includes(settings.timer) ? '3' : String(Number(settings.timer) / 60));
+
+  $effect(() => setDiscordSharing(settings.discordSharing));
 
   function receiveGameState(next: GameWindowState) {
     gameWindow = next;

@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mapZoomSpeed: DEFAULT_MAP_ZOOM_SPEED,
   streetViewZoomedOut: false,
   hideCar: false,
+  discordSharing: false,
   movement: 'moving', // 'moving' | 'nm' (no move) | 'nmpz' (no move/pan/zoom)
   scoring: 'world' // 'world' fixed scale, 'country' per-map
 };
@@ -63,6 +64,7 @@ export function normalizeSettings(value: unknown): Settings {
     mapZoomSpeed: normalizeMapZoomSpeed(input.mapZoomSpeed),
     streetViewZoomedOut: input.streetViewZoomedOut === true,
     hideCar: input.hideCar === true,
+    discordSharing: input.discordSharing === true,
     movement: input.movement === 'nm' || input.movement === 'nmpz'
       ? input.movement
       : 'moving',

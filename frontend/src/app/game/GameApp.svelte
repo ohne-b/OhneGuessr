@@ -1,5 +1,6 @@
 <script lang="ts">
   import { init } from './setup.js';
+  import { trackGamePresence } from '../../features/discord-presence/game.svelte.js';
   import LoadingOverlay from '../../features/game/LoadingOverlay.svelte';
   import { CONFIG } from '../../features/game/config.js';
   import { onMount } from 'svelte';
@@ -31,6 +32,7 @@
   import { pluginHudButtons } from '../../extensions/host.svelte.js';
   import { onSettingsChanged } from '../../features/settings/store.svelte.js';
 
+  trackGamePresence();
   const currentResult = $derived(gameState.results[gameState.round] ?? null);
   const modeActive = $derived(Boolean(gameMode.current));
   const modeComponents = $derived(gameMode.current?.components);

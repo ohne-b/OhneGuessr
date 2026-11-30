@@ -9,6 +9,7 @@ import (
 
 	"github.com/ohne-b/OhneGuessr/internal/backend"
 	"github.com/ohne-b/OhneGuessr/internal/challenges"
+	"github.com/ohne-b/OhneGuessr/internal/discordpresence"
 	learnablemeta "github.com/ohne-b/OhneGuessr/internal/learnable-meta"
 	"github.com/ohne-b/OhneGuessr/internal/local-party"
 	mapmakingapp "github.com/ohne-b/OhneGuessr/internal/map-making-app"
@@ -62,7 +63,9 @@ func Run(frontendAssets fs.FS, version string, arguments []string) error {
 	if err != nil {
 		return err
 	}
-	desktop := &DesktopService{backend: core}
+	presence := discordpresence.New()
+	defer presence.Close()
+	desktop := &DesktopService{backend: core, publishPresence: presence.Set}
 	party := localparty.New(frontend, core.HasMap, desktop.launchGame, func(id string) {
 		desktop.mu.RLock()
 		wails := desktop.wails
