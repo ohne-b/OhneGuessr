@@ -2,6 +2,9 @@
 
 ## Start a game
 
+New libraries start with **A Generated World**, a map you can play, move, rename
+or delete like any other local map.
+
 Import a JSON map with the **+** button in Maps, or drop the file onto the library.
 Select a folder before importing if you want the map placed there. Use **New
 folder**, drag-and-drop or **Move to** to organise it later.

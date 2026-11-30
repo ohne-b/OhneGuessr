@@ -42,10 +42,13 @@ type mapStore struct {
 }
 
 func newMapStore(dir string) (*mapStore, error) {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("create maps directory: %w", err)
-	}
 	root, err := os.OpenRoot(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		if err := createStarterLibrary(dir); err != nil {
+			return nil, fmt.Errorf("create map library: %w", err)
+		}
+		root, err = os.OpenRoot(dir)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("open maps directory: %w", err)
 	}
