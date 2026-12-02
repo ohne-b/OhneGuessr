@@ -125,6 +125,23 @@ function storedVolume() {
   return 0.35;
 }
 
+export function bindVolume(audio: HTMLAudioElement, slider: HTMLInputElement, output: HTMLOutputElement) {
+  function applyVolume() {
+    const position = Number(slider.value) / 100;
+    audio.volume = position ** 2;
+    output.value = `${slider.value}%`;
+    slider.style.setProperty('--range-progress', output.value);
+    return position;
+  }
+
+  slider.value = String(Math.round(storedVolume() * 100));
+  applyVolume();
+  slider.addEventListener('input', () => {
+    const position = applyVolume();
+    try { localStorage.setItem(VOLUME_STORAGE, String(position)); } catch {}
+  });
+}
+
 function activate(api: OhneGuessrPluginAPI) {
   const style = document.createElement('style');
   style.textContent = `
@@ -178,7 +195,6 @@ function activate(api: OhneGuessrPluginAPI) {
   const failed = new Set<string>();
   const audio = element('audio');
   audio.preload = 'none';
-  audio.volume = storedVolume();
   audio.hidden = true;
 
   const status = element('div', 'local-radio-status', 'Radio is stopped.');
@@ -207,10 +223,9 @@ function activate(api: OhneGuessrPluginAPI) {
   volume.min = '0';
   volume.max = '100';
   volume.step = '1';
-  volume.value = String(Math.round(audio.volume * 100));
-  volume.style.setProperty('--range-progress', `${volume.value}%`);
-  const volumeOutput = element('output', '', `${volume.value}%`);
+  const volumeOutput = element('output');
   volumeOutput.setAttribute('for', volume.id);
+  bindVolume(audio, volume, volumeOutput);
   const volumeLabel = element('label', '', 'Volume');
   volumeLabel.htmlFor = volume.id;
   const volumeControl = element('div', 'setting-range-control');
@@ -373,13 +388,6 @@ function activate(api: OhneGuessrPluginAPI) {
   });
   website.addEventListener('click', () => {
     if (current?.homepage) void api.ui.openExternal(current.homepage);
-  });
-  volume.addEventListener('input', () => {
-    audio.volume = Number(volume.value) / 100;
-    volume.style.setProperty('--range-progress', `${volume.value}%`);
-    volumeOutput.value = `${volume.value}%`;
-    volumeOutput.textContent = volumeOutput.value;
-    try { localStorage.setItem(VOLUME_STORAGE, String(audio.volume)); } catch {}
   });
   audio.addEventListener('error', () => {
     if (!active || !current) return;
