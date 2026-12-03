@@ -6,5 +6,9 @@ node_modules/
 /.cache/
 /.task/
 /frontend/dist/
+/website/.svelte-kit/
+/website/static/assets/logo.svg
+/website/static/assets/manrope.woff2
+/website/static/assets/manrope-license.txt
 /build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 /wails_windows_*.syso

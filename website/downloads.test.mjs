@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { refreshDownloads, selectFiles } from './downloads.mjs';
+import { fetchDownloads, selectFiles } from './src/lib/downloads.js';
 
 const repo = 'https://github.com/ohne-b/OhneGuessr';
 const packages = ['windows-x64-setup.exe', 'windows-x64.exe', 'macos.dmg', 'linux-x64.AppImage', 'linux-x64.deb'];
@@ -10,6 +10,14 @@ const assets = packages.map(suffix => {
   return { name, state: 'uploaded', browser_download_url: repo + '/releases/download/v1.2.3/' + name };
 });
 const release = { tag_name: 'v1.2.3', draft: false, prerelease: false, assets };
+
+test('the static homepage links to the download page from a project subdirectory', async () => {
+  const html = await readFile(new URL('../bin/website/index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /<script\b/i);
+  const entry = new URL('https://example.test/OhneGuessr/');
+  const link = html.match(/class="button hero-download" href="([^"]+)"/)[1];
+  assert.equal(new URL(link, entry).href, entry.href + 'download/');
+});
 
 test('the built page has a direct file for every package before JavaScript runs', async () => {
   const html = await readFile(new URL('../bin/website/download/index.html', import.meta.url), 'utf8');
@@ -40,13 +48,8 @@ test('missing, external and unfinished assets do not produce links', () => {
   assert.deepEqual([...selectFiles(partial, packages).files.keys()], ['windows-x64-setup.exe']);
 });
 
-test('network errors and rate limits preserve the bundled version and hrefs', async () => {
-  const link = { href: 'bundled', dataset: { file: packages[0] } };
-  const version = { textContent: 'bundled version' };
-  const page = { querySelectorAll: () => [link], getElementById: () => version };
+test('network errors and rate limits fall back to the bundled release', async () => {
   for (const fail of [async () => { throw new Error('offline'); }, async () => new Response(null, { status: 403 })]) {
-    await refreshDownloads(page, fail);
-    assert.equal(link.href, 'bundled');
-    assert.equal(version.textContent, 'bundled version');
+    assert.equal(await fetchDownloads(fail), null);
   }
 });
