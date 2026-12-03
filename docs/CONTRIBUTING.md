@@ -65,9 +65,10 @@ WebView storage. On macOS/Linux, use a disposable OS profile: `--data-dir` alone
 does not isolate WebView preferences. Network access and the single-instance
 lock still apply.
 
-Build the public website with `node website/build.mjs`. Serve `bin/website/`
-from any static web server. Run `node --test website/downloads.test.mjs` after
-building to check release selection and the bundled direct links.
+Install the public website dependencies with `npm --prefix website ci`. Start the
+Svelte dev server with `npm --prefix website run dev`, or build the static site
+with `node website/build.mjs` and serve `bin/website/`. After building, run
+`node --test website/downloads.test.mjs` to check release selection and bundled links.
 To publish it, dispatch [Deploy website](../.github/workflows/deploy-website.yml)
 on `main` after deployment is authorized.
 
