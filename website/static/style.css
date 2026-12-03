@@ -30,7 +30,8 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #16191b url("assets/world-map.webp") 53% center / cover no-repeat;
+  background: url("assets/ascii-world-map.png") center / cover no-repeat;
+  opacity: .22;
 }
 main { flex: 1; }
 a { color: inherit; text-underline-offset: .2em; }
@@ -53,6 +54,13 @@ img { display: block; }
 nav { flex: 1; gap: 1.35rem; }
 nav a { min-height: 2.75rem; gap: .4rem; font-size: 1rem; font-weight: 680; text-decoration: none; }
 nav a:hover, .foot a:hover { text-decoration: underline; }
+nav a[href^="https://"]::after {
+  content: "";
+  width: .75em;
+  height: .75em;
+  background: currentColor;
+  mask: url("assets/external-link.svg") center / contain no-repeat;
+}
 .github img { filter: invert(1); }
 nav .nav-download { margin-left: auto; min-height: 2.45rem; padding: .42rem 1rem; border-radius: .3rem; background: var(--control); }
 nav .nav-download:hover { background: #47484a; }
@@ -81,9 +89,8 @@ p { color: var(--muted); }
 
 .hero-inner, .library, .friends-inner { display: grid; align-items: center; }
 .hero-inner { min-height: calc(100svh - var(--masthead)); padding-block: clamp(1.25rem, 5vh, 3rem); }
-.intro p { font-size: clamp(1.1rem, 1.5vw, 1.28rem); color: var(--ink); margin: 1rem 0 1.65rem; max-width: 36ch; }
 .intro small { display: block; color: var(--muted); margin-top: .7rem; font-size: .9rem; }
-.hero-download { min-height: 3.1rem; }
+.hero-download { min-height: 3.1rem; margin-top: 1.25rem; }
 figure { min-width: 0; }
 figure a { display: block; border-radius: .45rem; }
 figure img { width: 100%; height: auto; border-radius: inherit; }
@@ -143,20 +150,22 @@ figure img { width: 100%; height: auto; border-radius: inherit; }
   .friends-inner { gap: .3rem; }
   .download-heading { margin-block: 1.35rem 1rem; }
 }
-@media (max-width: 34rem) {
+@media (max-width: 36rem) {
   .bar { gap: .75rem; }
   .brand { font-size: 1.05rem; gap: .35rem; }
   .brand img { height: 2.65rem; }
-  nav { gap: .65rem; }
-  nav a { font-size: .91rem; }
+  nav { gap: .45rem; }
+  nav a { gap: .2rem; font-size: .91rem; }
   .github { justify-content: center; }
   .github span { display: none; }
   nav .nav-download { padding: .4rem .6rem; }
+}
+@media (max-width: 34rem) {
   .picker label { flex-direction: column; gap: .3rem; font-size: .9rem; }
   .foot { gap: .45rem 1rem; }
   .foot span { flex-basis: 100%; }
 }
-@media (max-width: 23rem) {
+@media (max-width: 24rem) {
   .brand span { display: none; }
   .brand { min-width: 2.75rem; min-height: 2.75rem; }
 }

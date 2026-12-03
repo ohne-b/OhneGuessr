@@ -12,7 +12,6 @@
   <div class="wrap hero-inner">
     <div class="intro">
       <h1>OhneGuessr</h1>
-      <p>A free desktop geography game. Look around in Street View, mark your guess on the map and see how close you were.</p>
       <a class="button hero-download" href={resolve('/download/')}>
         <img src={asset('assets/download.svg')} alt="" width="20" height="20">Download OhneGuessr
       </a>
