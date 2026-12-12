@@ -12,6 +12,7 @@ import type {
   StyleSpecification
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { openExternal } from '../../platform/external-links.js';
 import {
   DEFAULT_MAP_STYLE_KEY,
   DEFAULT_MAP_ZOOM_SPEED,
@@ -373,7 +374,7 @@ function streetViewUrl(actual: Location) {
 }
 
 export function openStreetView(actual: Location) {
-  window.open(streetViewUrl(actual), '_blank', 'noopener,noreferrer');
+  openExternal(streetViewUrl(actual));
 }
 
 function resultPoints(results: readonly RevealResult[]) {

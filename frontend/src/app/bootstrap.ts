@@ -5,6 +5,10 @@ import '../components/RangeControl.svelte';
 import '../components/IconButton.svelte';
 import '../components/Spinner.svelte';
 import { parseRoute } from './route.js';
+import { handleExternalLink } from '../platform/external-links.js';
+
+document.addEventListener('click', handleExternalLink);
+document.addEventListener('auxclick', handleExternalLink);
 
 try { localStorage.removeItem('ohneguessr.game'); } catch { /* storage unavailable */ }
 
