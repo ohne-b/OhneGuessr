@@ -16,6 +16,24 @@ const errorMessage = (error: unknown, fallback: string) =>
 const isLearnableMap = (map: MapItem | null | undefined) =>
   map?.source?.type === 'learnable-meta';
 
+const countryCodes = new Map<string, string>();
+
+export function clueFlagCode(country: string) {
+  const key = country.trim().toLowerCase();
+  if (!key) return;
+  if (!countryCodes.size) {
+    const names = new Intl.DisplayNames('en', { type: 'region', fallback: 'none' });
+    for (const path of Object.keys(import.meta.glob('/public/flags/*.svg'))) {
+      const code = /\/([A-Z]{2})\.svg$/.exec(path)?.[1];
+      if (!code) continue;
+      const name = names.of(code);
+      countryCodes.set(code.toLowerCase(), code);
+      if (name) countryCodes.set(name.toLowerCase(), code);
+    }
+  }
+  return countryCodes.get(key);
+}
+
 interface ClueView {
   map: MapItem | null;
   location: Location;
@@ -158,7 +176,20 @@ export class LearnableMetaClues {
     const heading = element('p', 'lm-clue-meta');
     const country = String(data?.country || '').trim();
     const metaName = String(data?.metaName || '').trim();
-    if (country) heading.append(element('strong', '', country));
+    if (country) {
+      const label = element('strong', '', country);
+      const code = clueFlagCode(country);
+      if (code) {
+        const flag = element('img');
+        flag.alt = '';
+        flag.width = 24;
+        flag.height = 18;
+        flag.onerror = () => flag.remove();
+        flag.src = `/flags/${code}.svg`;
+        label.prepend(flag);
+      }
+      heading.append(label);
+    }
     if (country && metaName) heading.append(document.createTextNode(' - '));
     if (metaName) heading.append(document.createTextNode(metaName));
     if (heading.childNodes.length) fragment.append(heading);

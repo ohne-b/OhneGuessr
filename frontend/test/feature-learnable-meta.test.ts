@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { LearnableMetaClues } from '@/features/learnable-meta/clues.js';
+import { clueFlagCode, LearnableMetaClues } from '@/features/learnable-meta/clues.js';
 
 const mocks = vi.hoisted(() => ({ getClue: vi.fn() }));
 
@@ -11,6 +11,14 @@ vi.mock('@/features/learnable-meta/api.js', async (importOriginal) => ({
 afterEach(() => {
   mocks.getClue.mockReset();
   vi.unstubAllGlobals();
+});
+
+it('matches clue names and codes to flags without treating arbitrary text as a path', () => {
+  expect(clueFlagCode(' United States ')).toBe('US');
+  expect(clueFlagCode('de')).toBe('DE');
+  expect(clueFlagCode('Serbia')).toBe('RS');
+  expect(clueFlagCode('Unknown')).toBeUndefined();
+  expect(clueFlagCode('../DE')).toBeUndefined();
 });
 
 it('shares an in-flight clue request and preloads its first image', async () => {
