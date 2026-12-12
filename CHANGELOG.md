@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.3.2](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.2) 2026-12-12
+
+- feat: Show country flags beside country names in Learnable Meta clues. ([#65](https://github.com/ohne-b/OhneGuessr/pull/65))
+- fix: Open external links, including Street View, in your default browser. ([#66](https://github.com/ohne-b/OhneGuessr/pull/66))
+
 ## [v0.3.1](https://github.com/ohne-b/OhneGuessr/releases/tag/v0.3.1) 2026-11-30
 
 - fix: Enable Discord Rich Presence by default when no preference is saved. To turn it off, clear **Share activity on Discord** under **Game**. Updates keep your saved setting. ([#59](https://github.com/ohne-b/OhneGuessr/pull/59))
