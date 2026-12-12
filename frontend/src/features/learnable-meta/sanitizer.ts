@@ -41,7 +41,6 @@ function copyNode(node: Node, output: Node) {
       link.href = href;
       link.target = '_blank';
       link.rel = 'noopener noreferrer nofollow';
-      link.dataset.lmExternalLink = 'true';
     }
   }
   for (const child of node.childNodes) copyNode(child, clean);
