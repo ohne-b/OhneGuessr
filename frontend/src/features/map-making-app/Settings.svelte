@@ -99,7 +99,7 @@
   </div>
   <InfoLink
     class="sync-info-link"
-    href="https://github.com/ohne-b/OhneGuessr#map-making-app-sync"
+    href="https://github.com/ohne-b/OhneGuessr/blob/main/docs/usage.md#map-making-app"
     label="Open the Map Making App sync guide on GitHub"
   />
 </div>
