@@ -1,20 +1,33 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   let {
     value,
+    focus = false,
     label,
     min,
     step,
     oncommit
   }: {
     value: string;
+    focus?: boolean;
     label: string;
     min: number;
     step: number;
     oncommit: (input: HTMLInputElement) => void;
   } = $props();
+
+  let input: HTMLInputElement;
+  onMount(() => {
+    if (focus) {
+      input.focus();
+      input.select();
+    }
+  });
 </script>
 
 <input
+  bind:this={input}
   class="seg-custom"
   type="number"
   {min}
