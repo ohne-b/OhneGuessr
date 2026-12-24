@@ -10,30 +10,41 @@ interface ResizableMap {
 export function createGuessPanel(gmap: ResizableMap) {
   const isFullscreen = () => ui.guessMapFullscreen;
   const isPinned = () => ui.guessMapPinned;
-  const syncLayout = () => gmap.resize();
+  let resizePending = false;
+
+  function scheduleResize() {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => {
+      resizePending = false;
+      gmap.resize();
+    });
+  }
 
   function setFullscreen(on: boolean) {
+    if (isFullscreen() === on) return;
     ui.guessMapFullscreen = on;
-    requestAnimationFrame(syncLayout);
+    scheduleResize();
   }
 
   function setPinned(on: boolean) {
+    if (isPinned() === on) return;
     ui.guessMapPinned = on;
-    requestAnimationFrame(syncLayout);
+    scheduleResize();
   }
 
   function setSize(value: unknown) {
     const size = normalizeGuessMapSize(value);
     if (ui.guessMapSize !== size) {
       ui.guessMapSize = size;
-      requestAnimationFrame(syncLayout);
+      scheduleResize();
     }
     return size;
   }
 
   function setup() {
-    $('guessPanel').addEventListener('mouseenter', () => requestAnimationFrame(syncLayout));
-    $('guessPanel').addEventListener('mouseleave', () => requestAnimationFrame(syncLayout));
+    $('guessPanel').addEventListener('mouseenter', scheduleResize);
+    $('guessPanel').addEventListener('mouseleave', scheduleResize);
     $('map').addEventListener('dblclick', (event) => {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -41,5 +52,5 @@ export function createGuessPanel(gmap: ResizableMap) {
     }, true);
   }
 
-  return { syncLayout, setFullscreen, setPinned, setSize, isFullscreen, isPinned, setup };
+  return { setFullscreen, setPinned, setSize, isFullscreen, isPinned, setup };
 }
