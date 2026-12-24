@@ -1,7 +1,7 @@
 <script lang="ts">
   import InfoLink from '../../components/InfoLink.svelte';
   import SyncControls from '../map-sync/SyncControls.svelte';
-  import { type SyncActions } from '../map-sync/sync-actions.js';
+  import { createStatusRefresh, type SyncActions } from '../map-sync/sync-actions.js';
   import { reloadLibrary } from '../map-library/library.svelte.js';
   import {
     forgetKey,
@@ -13,7 +13,7 @@
   import { mapMakingAppPlugin, publishMapMakingAppStatus } from './status.svelte.js';
 
   const status = $derived(mapMakingAppPlugin.status);
-  const actions = $state<SyncActions>({ busy: false, message: null });
+  let actions = $state<SyncActions>({ busy: false, message: null });
 
   const available = $derived(status?.available !== false);
   const enabled = $derived(Boolean(status?.enabled));
@@ -63,13 +63,9 @@
     if (completed) await reloadLibrary();
   }
 
-  async function refreshStatus() {
-    try {
-      await accept(await getStatus());
-    } catch {
-      publishMapMakingAppStatus({ available: false, enabled: false, hasKey: false, running: false });
-    }
-  }
+  const refreshStatus = createStatusRefresh(getStatus, accept, () => {
+    publishMapMakingAppStatus({ available: false, enabled: false, hasKey: false, running: false });
+  });
 </script>
 
 <section class="sync-section">
@@ -79,7 +75,7 @@
       provider="Map Making App"
       {status}
       account={status?.user?.username ? `Connected as ${status.user.username}` : ''}
-      {actions}
+      bind:actions
       refresh={refreshStatus}
       saveKey={(key) => saveKey(key).then(accept)}
       forgetKey={() => forgetKey().then(accept)}

@@ -1,53 +1,20 @@
 <script lang="ts">
-  import { onMount, type Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import LearnableMetaSettings from '../../features/learnable-meta/Settings.svelte';
-  import {
-    learnableMetaPlugin,
-    publishLearnableMetaStatus,
-    refreshLearnableMetaStatus
-  } from '../../features/learnable-meta/status.svelte.js';
+  import { learnableMetaPlugin } from '../../features/learnable-meta/status.svelte.js';
   import MapMakingAppSettings from '../../features/map-making-app/Settings.svelte';
-  import {
-    mapMakingAppPlugin,
-    publishMapMakingAppStatus,
-    refreshMapMakingAppStatus
-  } from '../../features/map-making-app/status.svelte.js';
+  import { mapMakingAppPlugin } from '../../features/map-making-app/status.svelte.js';
 
   let { children }: { children: Snippet } = $props();
-  const mmaEnabled = $derived(Boolean(mapMakingAppPlugin.status?.enabled));
-  const learnableEnabled = $derived(Boolean(learnableMetaPlugin.status?.enabled));
-
-  onMount(() => {
-    void Promise.allSettled([
-      refreshMapMakingAppStatus(),
-      refreshLearnableMetaStatus()
-    ]).then(([mma, learnable]) => {
-      if (mma.status === 'rejected') {
-        publishMapMakingAppStatus({ available: false, enabled: false });
-      }
-      if (learnable.status === 'rejected') {
-        publishLearnableMetaStatus({
-          available: false,
-          enabled: false,
-          hasKey: false,
-          running: false,
-          maps: []
-        });
-      }
-    });
-  });
+  const mmaEnabled = $derived(mapMakingAppPlugin.status?.enabled);
+  const learnableEnabled = $derived(learnableMetaPlugin.status?.enabled);
+  const mapsOnly = $derived(!mmaEnabled && !learnableEnabled);
 </script>
 
-<div class="maps-layout" class:maps-only={!mmaEnabled && !learnableEnabled}>
+<div class="maps-layout" class:maps-only={mapsOnly}>
   {@render children()}
-  {#if mmaEnabled || learnableEnabled}
-    <aside class="sync-panel" aria-label="Map syncing">
-      {#if mmaEnabled}
-        <div class="sync-plugin-mount"><MapMakingAppSettings /></div>
-      {/if}
-      {#if learnableEnabled}
-        <div class="sync-plugin-mount"><LearnableMetaSettings /></div>
-      {/if}
-    </aside>
-  {/if}
+  <aside class="sync-panel" class:hidden={mapsOnly} aria-label="Map syncing">
+    <div class="sync-plugin-mount" class:hidden={!mmaEnabled}><MapMakingAppSettings /></div>
+    <div class="sync-plugin-mount" class:hidden={!learnableEnabled}><LearnableMetaSettings /></div>
+  </aside>
 </div>
