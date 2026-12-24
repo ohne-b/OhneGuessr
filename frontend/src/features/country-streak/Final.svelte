@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FinalRoundButton from '../game/FinalRoundButton.svelte';
   import CountryFlag from '../../components/CountryFlag.svelte';
   import { countryNames, countryStreakGame } from './state.svelte.js';
 
@@ -26,16 +27,7 @@
 </p>
 <div id="finalRounds" class="final-rounds">
   {#each countryStreakGame.rounds as result, index}
-    <button type="button" class="final-round country-streak-final-round"
-            class:selected={selectedRound === index}
-            aria-pressed={selectedRound === index}
-            title={selectedRound === index ? 'Show all rounds' : `Show round ${index + 1}`}
-            onkeydown={(event) => event.stopPropagation()}
-            onclick={(event) => {
-              if (event.detail) event.currentTarget.blur();
-              onselect(index);
-            }}>
-      <span class="fr-no">{index + 1}</span>
+    <FinalRoundButton {index} {selectedRound} {onselect} class="country-streak-final-round">
       <span class="country-streak-round-country">
         <span class="country-flags">
           {#each result.actualCountries as country (country.code)}
@@ -48,6 +40,6 @@
             class:hit={result.outcome === 'hit'} class:miss={result.outcome === 'miss'}>
         {result.outcome === 'hit' ? '+1' : result.outcome === 'miss' ? 'Reset' : 'Void'}
       </span>
-    </button>
+    </FinalRoundButton>
   {/each}
 </div>
