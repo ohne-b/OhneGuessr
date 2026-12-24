@@ -240,6 +240,24 @@
   onDestroy(cleanupDrag);
 </script>
 
+{#snippet renameInput(edit: { value: string }, className?: string)}
+  <input
+    class={className}
+    bind:this={editInput}
+    bind:value={edit.value}
+    onblur={commitEdit}
+    onkeydown={(event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        void commitEdit();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        editing = null;
+      }
+    }}
+  />
+{/snippet}
+
 <section class="library-card" aria-label="Maps">
   <header class="library-header">
     <div class="library-toolbar">
@@ -324,24 +342,7 @@
             </button>
             {#if editing?.kind === 'folder' && editing.id === row.path}
               <div class="folder-select folder-edit">
-                <input
-                  bind:this={editInput}
-                  value={editing.value}
-                  oninput={(event) => {
-                    if (editing) editing.value = event.currentTarget.value;
-                  }}
-                  onblur={commitEdit}
-                  onkeydown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      void commitEdit();
-                    }
-                    if (event.key === 'Escape') {
-                      event.preventDefault();
-                      editing = null;
-                    }
-                  }}
-                />
+                {@render renameInput(editing)}
               </div>
             {:else}
               <button
@@ -418,25 +419,7 @@
               <span class="drag-spacer"></span>
             {/if}
             {#if editing?.kind === 'map' && editing.id === row.map.id}
-              <input
-                class="map-name-edit"
-                bind:this={editInput}
-                value={editing.value}
-                oninput={(event) => {
-                  if (editing) editing.value = event.currentTarget.value;
-                }}
-                onblur={commitEdit}
-                onkeydown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault();
-                    void commitEdit();
-                  }
-                  if (event.key === 'Escape') {
-                    event.preventDefault();
-                    editing = null;
-                  }
-                }}
-              />
+              {@render renameInput(editing, 'map-name-edit')}
             {:else}
               <button
                 class="map-launch"
