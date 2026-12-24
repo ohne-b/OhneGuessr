@@ -33,7 +33,8 @@
   import { pluginHudButtons } from '../../extensions/host.svelte.js';
   import { onSettingsChanged } from '../../features/settings/store.svelte.js';
 
-  trackGamePresence();
+  let { mapID }: { mapID: string } = $props();
+
   const currentResult = $derived(gameState.results[gameState.round] ?? null);
   const modeActive = $derived(Boolean(gameMode.current));
   const modeComponents = $derived(gameMode.current?.components);
@@ -70,11 +71,12 @@
   }
 
   onMount(() => {
+    trackGamePresence(mapID);
     const stopThemeSync = onSettingsChanged(() => { void syncGameWindowTheme(); });
     void (async () => {
       await syncGameWindowTheme();
-      gameReady(new URLSearchParams(location.search).get('map') || '');
-      await init();
+      gameReady(mapID);
+      await init(mapID);
     })();
     return stopThemeSync;
   });

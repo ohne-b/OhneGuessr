@@ -57,11 +57,12 @@ beforeEach(() => {
 
 describe('game startup', () => {
   it('activates plugins before wiring maps, synchronizing settings, and starting the session', async () => {
-    await init();
+    await init('world');
     expect(trace).toEqual([
       'load viewer', 'load plugins', 'load clues', 'compass', 'viewer', 'activate plugins',
       'compass input', 'maps', 'settings listener', 'settings sync', 'keyboard', 'start'
     ]);
+    expect(loadRequestedGameData).toHaveBeenCalledWith('world');
     expect(activateExternalPlugins).toHaveBeenCalledWith(viewer);
     expect(activateRequestedGame).toHaveBeenCalledWith(requested, expect.objectContaining({
       beforeStart: expect.any(Function), showResult: expect.any(Function)
@@ -70,7 +71,7 @@ describe('game startup', () => {
 
   it('shows startup errors without creating maps or starting a session', async () => {
     vi.mocked(loadRequestedGameData).mockRejectedValueOnce(new Error('That map no longer exists'));
-    await init();
+    await init('world');
     expect(state.phase).toBe('error');
     expect(setLoading).toHaveBeenCalledWith(true, expect.stringContaining('That map no longer exists'));
     expect(initMaps).not.toHaveBeenCalled();
@@ -81,7 +82,7 @@ describe('game startup', () => {
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       vi.mocked(setupLearnableMeta).mockRejectedValueOnce(new Error('offline'));
-      await init();
+      await init('world');
       expect(activateRequestedGame).toHaveBeenCalledOnce();
       expect(warning).toHaveBeenCalledWith('Learnable Meta plugin unavailable:', expect.any(Error));
     } finally {

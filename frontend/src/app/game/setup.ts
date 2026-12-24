@@ -22,9 +22,9 @@ function showGameLoadError(error: unknown) {
   setLoading(true, `Could not load game: ${message}. Return to the launcher and choose another map or file.`);
 }
 
-export async function init() {
+export async function init(mapID: string) {
   const startup = Promise.all([
-    loadRequestedGameData(),
+    loadRequestedGameData(mapID),
     loadOpenSV(),
     loadExternalPlugins(),
     setupLearnableMeta().catch((error) => {
