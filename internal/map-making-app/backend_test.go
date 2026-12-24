@@ -187,7 +187,8 @@ func TestSyncPartialFailureAndRedaction(t *testing.T) {
 	if managed, _ := manifest.Maps[0].Source["managed"].(bool); !managed {
 		t.Fatalf("managed source metadata = %#v", manifest.Maps[0].Source)
 	}
-	if _, err := os.Stat(filepath.Join(host.Directory(), filepath.FromSlash(manifest.Maps[0].File))); err != nil {
+	filename := filepath.Join(host.Directory(), filepath.FromSlash(manifest.Maps[0].File))
+	if _, err := os.Stat(filename); err != nil {
 		t.Fatal(err)
 	}
 
@@ -209,6 +210,9 @@ func TestSyncPartialFailureAndRedaction(t *testing.T) {
 	plugintest.WaitUntil(t, func() bool { return !service.publicStatus()["running"].(bool) })
 	if manifest = host.Snapshot(); len(manifest.Maps) != 1 || manifest.Maps[0].ID != "mma:1" {
 		t.Fatalf("failed refresh did not retain last good map: %#v", manifest.Maps)
+	}
+	if _, err := os.Stat(filename); err != nil {
+		t.Fatalf("last good file missing after failed refresh: %v", err)
 	}
 
 	mode.Store(2)

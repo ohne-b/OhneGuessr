@@ -213,55 +213,43 @@ func (s *Backend) publishMMA(library Library, remotes []mmaRemoteMap, downloads 
 
 	s.progress("publishing", len(plans), len(plans))
 	finalSynced := make([]Entry, 0, len(plans))
-	keepOld := map[string]bool{}
 	failures := map[int64]string{}
+	recordFailure := func(plan mmaPlan, err error) {
+		failures[plan.remote.ID] = err.Error()
+		if plan.existing != nil {
+			finalSynced = append(finalSynced, *plan.existing)
+		}
+	}
 	updated, unchanged := 0, 0
 	for _, plan := range plans {
 		download := downloads[plan.remote.ID]
 		if download.err != nil {
-			failures[plan.remote.ID] = download.err.Error()
-			if plan.existing != nil {
-				finalSynced = append(finalSynced, *plan.existing)
-				keepOld[strings.ToLower(plan.existing.File)] = true
-			}
+			recordFailure(plan, download.err)
 			continue
 		}
-		targetPath, resolveErr := library.Resolve(plan.target)
-		if resolveErr != nil {
-			failures[plan.remote.ID] = resolveErr.Error()
-			if plan.existing != nil {
-				finalSynced = append(finalSynced, *plan.existing)
-				keepOld[strings.ToLower(plan.existing.File)] = true
-			}
+		targetPath, err := library.Resolve(plan.target)
+		if err != nil {
+			recordFailure(plan, err)
 			continue
 		}
 		same := plan.existing != nil && plan.existing.Checksum == download.checksum && strings.EqualFold(plan.existing.File, plan.target)
 		if same {
-			if _, statErr := os.Stat(targetPath); statErr != nil {
-				same = false
-			}
+			_, statErr := os.Stat(targetPath)
+			same = statErr == nil
 		}
-		if !same {
-			resolveErr = os.MkdirAll(filepath.Dir(targetPath), 0o755)
-			if resolveErr == nil {
-				resolveErr = os.Rename(download.stagePath, targetPath)
+		if same {
+			err = os.Remove(download.stagePath)
+			if errors.Is(err, os.ErrNotExist) {
+				err = nil
 			}
-		} else {
-			resolveErr = os.Remove(download.stagePath)
-			if resolveErr == nil || errors.Is(resolveErr, os.ErrNotExist) {
-				resolveErr = nil
-			}
+		} else if err = os.MkdirAll(filepath.Dir(targetPath), 0o755); err == nil {
+			err = os.Rename(download.stagePath, targetPath)
 		}
-		_, statErr := os.Stat(targetPath)
-		if resolveErr != nil || statErr != nil {
-			if resolveErr == nil {
-				resolveErr = statErr
-			}
-			failures[plan.remote.ID] = resolveErr.Error()
-			if plan.existing != nil {
-				finalSynced = append(finalSynced, *plan.existing)
-				keepOld[strings.ToLower(plan.existing.File)] = true
-			}
+		if err == nil {
+			_, err = os.Stat(targetPath)
+		}
+		if err != nil {
+			recordFailure(plan, err)
 			continue
 		}
 		if same {
@@ -292,8 +280,7 @@ func (s *Backend) publishMMA(library Library, remotes []mmaRemoteMap, downloads 
 	}
 	removed := 0
 	for _, old := range synced {
-		key := strings.ToLower(old.File)
-		if finalPaths[key] || keepOld[key] {
+		if finalPaths[strings.ToLower(old.File)] {
 			continue
 		}
 		if filename, err := library.Resolve(old.File); err == nil {
