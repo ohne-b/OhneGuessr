@@ -108,6 +108,25 @@ it('matches the measured GeoGuessr pan timing and curve without retiming other a
 });
 
 describe('GuessMap', () => {
+  it('returns to world view without clearing the pin until the round resets', () => {
+    const map = { stop: vi.fn(), jumpTo: vi.fn() };
+    const guess = { lat: 12.5, lng: -45.25 };
+    const guessMap = Object.assign(Object.create(GuessMap.prototype), {
+      guess, map, syncGuess: vi.fn()
+    }) as GuessMap;
+
+    guessMap.resetView();
+    expect(map.stop).toHaveBeenCalledOnce();
+    expect(map.jumpTo).toHaveBeenCalledWith({ center: [0, 20], zoom: 1 });
+    expect(guessMap.guess).toEqual(guess);
+    expect(guessMap.syncGuess).not.toHaveBeenCalled();
+
+    guessMap.reset();
+    expect(guessMap.guess).toBeNull();
+    expect(guessMap.syncGuess).toHaveBeenCalledOnce();
+    expect(map.jumpTo).toHaveBeenCalledTimes(2);
+  });
+
   it('places a guess at the visible map center', () => {
     const guessMap = Object.assign(Object.create(GuessMap.prototype), {
       guess: null,

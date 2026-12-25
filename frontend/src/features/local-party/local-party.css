@@ -209,6 +209,7 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
   --phone-left: calc(14px + env(safe-area-inset-left));
   --phone-right: calc(14px + env(safe-area-inset-right));
   --phone-bottom: calc(14px + env(safe-area-inset-bottom));
+  --phone-controls-bottom: calc(var(--phone-bottom) + 70px);
   --phone-surface: #0e191bed;
   --phone-green: #63f4a1;
   position: fixed;
@@ -279,7 +280,8 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 .party-phone-game,
 .party-phone-result { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 
-.party-map-surface {
+.party-map-surface,
+#partyGuessMap .maplibregl-ctrl-group {
   color: #f7fbf9;
   background: var(--phone-surface);
   border: 1px solid #ffffff20;
@@ -337,13 +339,77 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 .party-lock-icon { --icon-url: url("./icon/lock.svg"); width: 20px; height: 20px; }
 .party-phone-game .party-lock-guess:disabled { background: #c1e3d2; color: #485e55; cursor: default; }
 .party-lock-guess:enabled:active { transform: scale(0.98); }
-.party-phone-game button:focus-visible {
+.party-phone-game button:focus-visible,
+#partyGuessMap button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -5px;
 }
 
+.party-world-view {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: var(--phone-controls-bottom);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.party-world-icon { --icon-url: url("./icon/world.svg"); width: 22px; height: 22px; }
+#partyGuessMap .maplibregl-ctrl-group {
+  margin: 0 var(--phone-right) calc(var(--phone-controls-bottom) + 56px) 0;
+  border-radius: 24px;
+  overflow: hidden;
+}
+#partyGuessMap .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 45px;
+  border-radius: 0;
+  border-color: #ffffff20;
+  color: inherit;
+  touch-action: manipulation;
+}
+#partyGuessMap .maplibregl-ctrl-icon { filter: brightness(0) invert(1); background-size: 36px; }
+#partyGuessMap .maplibregl-ctrl-scale {
+  margin: 0 0 var(--phone-controls-bottom) var(--phone-left);
+  color: #132d38;
+  border-color: currentColor;
+  text-align: center;
+  pointer-events: none;
+}
+#partyGuessMap .maplibregl-ctrl-attrib {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: env(safe-area-inset-bottom);
+  width: max-content;
+  max-width: calc(100vw - var(--phone-left) - var(--phone-right));
+  background: #fffe;
+  color: #233039;
+  font: 10px/13px Arial, sans-serif;
+}
+#partyGuessMap:has(.maplibregl-canvas:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #132d38, inset 0 0 0 5px white;
+}
+#partyGuessMap[inert] .maplibregl-ctrl-group,
+#partyGuessMap[inert] .maplibregl-ctrl-scale { display: none; }
+
 @media (max-height: 450px) and (min-width: 480px) {
   .party-phone-game button.party-lock-guess { left: auto; width: min(250px, 48%); height: 46px; }
+  .party-world-view { left: var(--phone-left); right: auto; bottom: var(--phone-bottom); }
+  #partyGuessMap .maplibregl-ctrl-scale { display: none; }
+  #partyGuessMap .maplibregl-ctrl-bottom-right { left: var(--map-overscan); }
+  #partyGuessMap .maplibregl-ctrl-group {
+    float: left;
+    display: flex;
+    margin: 0 0 var(--phone-bottom) calc(var(--phone-left) + 56px);
+  }
+  #partyGuessMap .maplibregl-ctrl-group button + button { border-top: 0; border-left: 1px solid #ffffff20; }
 }
 
 .party-map-lock {

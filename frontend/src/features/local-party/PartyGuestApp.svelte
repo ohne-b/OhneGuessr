@@ -62,7 +62,7 @@
     }
     await tick();
     if (next.phase === 'guessing') {
-      guessMap ||= new GuessMap('partyGuessMap', placeGuess, next.mapStyle);
+      guessMap ||= new GuessMap('partyGuessMap', placeGuess, next.mapStyle, { navigation: true });
       if (mapRound !== next.round) {
         mapRound = next.round;
         hasGuess = false;
@@ -207,6 +207,10 @@
           <span>Waiting for everyone else.</span>
         </div>
       {:else}
+        <button class="party-world-view party-map-surface" aria-label="World view" title="World view"
+                disabled={busy} onclick={() => guessMap?.resetView()}>
+          <span class="svg-icon party-world-icon" aria-hidden="true"></span>
+        </button>
         <button class="party-lock-guess" disabled={busy || !hasGuess} onclick={lockGuess}>
           <span class="svg-icon party-lock-icon" aria-hidden="true"></span>
           {busy ? 'Locking…' : 'Lock in guess'}
