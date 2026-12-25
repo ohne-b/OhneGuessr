@@ -189,12 +189,20 @@
     </section>
   {:else if party.phase === 'guessing'}
     <section class="party-phone-game">
-      <div class="party-phone-round">
-        <span>Round {party.round + 1}{party.rounds ? ` / ${party.rounds}` : ''}</span>
-        {#if party.deadline}<b class:low={remaining <= 10}>{timerText}</b>{/if}
+      <div class="party-phone-round party-map-surface">
+        <strong>Round {party.round + 1}{#if party.rounds} <span>/ {party.rounds}</span>{/if}</strong>
+        {#if party.rounds}
+          <div class="party-phone-progress" aria-hidden="true"
+               class:segmented={party.rounds <= 10} style:--rounds={party.rounds}>
+            <div style:width={`${100 * (party.round + 1) / party.rounds}%`}></div>
+          </div>
+        {/if}
       </div>
+      {#if party.deadline}
+        <b class="party-phone-timer party-map-surface" class:low={remaining <= 10}>{timerText}</b>
+      {/if}
       {#if party.locked}
-        <div class="party-map-lock" role="status">
+        <div class="party-map-lock party-map-surface" role="status">
           <strong>Guess locked</strong>
           <span>Waiting for everyone else.</span>
         </div>
