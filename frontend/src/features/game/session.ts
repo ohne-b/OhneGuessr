@@ -409,13 +409,12 @@ export function applySessionSettings(next: Settings, previous: Settings) {
   }
 }
 
-export async function loadRequestedGameData() {
+export async function loadRequestedGameData(mapID: string) {
   const mode = gameMode.current;
   const loaded = await mode?.load?.();
   if (loaded) {
     return { mode, map: loaded.map, sample: null };
   }
-  const mapID = new URLSearchParams(location.search).get('map')?.trim();
   if (!mapID) throw new Error('No map was selected');
   const { maps } = await loadLibrary();
   const selected = maps.find((item) => item.id === mapID);

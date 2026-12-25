@@ -58,10 +58,7 @@ export function applyViewSettings(next: Settings, previous: Settings) {
     gmap.setStyle(next.mapStyle);
     resultMap.setStyle(next.mapStyle);
   }
-  if (next.guessMapSize !== previous.guessMapSize) {
-    guessPanel.setSize(next.guessMapSize);
-    guessPanel.syncLayout();
-  }
+  if (next.guessMapSize !== previous.guessMapSize) guessPanel.setSize(next.guessMapSize);
   if (next.compassStyle !== previous.compassStyle) compass.setStyle(next.compassStyle);
   if (next.mapZoomSpeed !== previous.mapZoomSpeed) {
     gmap.setZoomSpeed(next.mapZoomSpeed);

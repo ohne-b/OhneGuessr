@@ -74,7 +74,7 @@
 />
 <InfoLink
   class="controls-info-link"
-  href="https://github.com/ohne-b/OhneGuessr#controls"
+  href="https://github.com/ohne-b/OhneGuessr/blob/main/docs/usage.md#controls"
   label="Open the usage guide on GitHub"
 />
 

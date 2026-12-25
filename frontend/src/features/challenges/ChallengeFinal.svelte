@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FinalRoundButton from '../game/FinalRoundButton.svelte';
   import { CONFIG } from '../game/config.js';
   import { formatDistance } from '../game/scoring.js';
   import { challengeGame } from './state.svelte.js';
@@ -29,21 +30,12 @@
 </p>
 <div id="finalRounds" class="final-rounds">
   {#each challengeGame.results as result, index}
-    <button type="button" class="final-round"
-            class:selected={selectedRound === index}
-            aria-pressed={selectedRound === index}
-            title={selectedRound === index ? 'Show all rounds' : `Show round ${index + 1}`}
-            onkeydown={(event) => event.stopPropagation()}
-            onclick={(event) => {
-              if (event.detail) event.currentTarget.blur();
-              onselect(index);
-            }}>
-      <span class="fr-no">{index + 1}</span>
+    <FinalRoundButton {index} {selectedRound} {onselect}>
       <span class="fr-dist">{result.player.distKm == null ? '—' : formatDistance(result.player.distKm)}</span>
       <span class="fr-pts">{result.player.points}</span>
       <span class="fr-challenger" aria-label={`Challenger score ${result.opponent.points}`}>
         {result.opponent.points}
       </span>
-    </button>
+    </FinalRoundButton>
   {/each}
 </div>

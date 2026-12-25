@@ -15,6 +15,8 @@ import {
 import { normalizeGuessMapSize, normalizeCompassStyle } from '../game/view-options.js';
 
 export const SETTINGS_KEY = 'ohneguessr.settings';
+export const ROUND_PRESETS = ['unlimited', '5', '10'];
+export const TIMER_PRESETS = ['unlimited', '120', 'countup'];
 
 // rounds: 'unlimited' or a count. timer: 'unlimited' or seconds per location.
 export const DEFAULT_SETTINGS: Settings = {

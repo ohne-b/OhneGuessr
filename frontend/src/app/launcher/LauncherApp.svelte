@@ -12,6 +12,7 @@
   import GameSettings from '../../features/settings/GameSettings.svelte';
   import DisplaySettings from '../../features/settings/DisplaySettings.svelte';
   import ControlsSettings from '../../features/settings/ControlsSettings.svelte';
+  import { ROUND_PRESETS, TIMER_PRESETS } from '../../features/settings/settings.js';
   import { initSettingsSync, settings } from '../../features/settings/store.svelte.js';
   import UpdatePanel from '../../features/updates/UpdatePanel.svelte';
   import { setDiscordSharing } from '../../features/discord-presence/client.js';
@@ -25,13 +26,11 @@
     { id: 'controls', label: 'Controls' },
     { id: 'plugins', label: 'Plugins' }
   ];
-  const roundPresets = ['unlimited', '5', '10'];
-  const timerPresets = ['unlimited', '120', 'countup'];
   let page = $state<Page>('maps');
   let gameWindow = $state<GameWindowState>({ open: false, fullscreen: false });
   let pluginMessage = $state('');
-  let roundsDraft = $state(roundPresets.includes(settings.rounds) ? '7' : settings.rounds);
-  let timerDraft = $state(timerPresets.includes(settings.timer) ? '3' : String(Number(settings.timer) / 60));
+  let roundsDraft = $state(ROUND_PRESETS.includes(settings.rounds) ? '7' : settings.rounds);
+  let timerDraft = $state(TIMER_PRESETS.includes(settings.timer) ? '3' : String(Number(settings.timer) / 60));
 
   $effect(() => setDiscordSharing(settings.discordSharing));
 

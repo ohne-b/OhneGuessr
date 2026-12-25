@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FinalRoundButton from '../game/FinalRoundButton.svelte';
   import { partyHost } from './host.svelte.js';
 
   let {
@@ -27,14 +28,6 @@
 </ol>
 <div id="finalRounds" class="final-rounds party-final-rounds" aria-label="Result map round">
   {#each partyHost.rounds as _result, index}
-    <button type="button" class="final-round" class:selected={selectedRound === index}
-            aria-pressed={selectedRound === index} title={`Show round ${index + 1}`}
-            onkeydown={(event) => event.stopPropagation()}
-            onclick={(event) => {
-              if (event.detail) event.currentTarget.blur();
-              onselect(index);
-            }}>
-      <span class="fr-no">{index + 1}</span>
-    </button>
+    <FinalRoundButton {index} {selectedRound} {onselect} title={`Show round ${index + 1}`} />
   {/each}
 </div>

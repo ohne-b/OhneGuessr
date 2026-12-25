@@ -2,7 +2,7 @@
   import InfoLink from '../../components/InfoLink.svelte';
   import IconButton from '../../components/IconButton.svelte';
   import SyncControls from '../map-sync/SyncControls.svelte';
-  import { runSyncAction, type SyncActions } from '../map-sync/sync-actions.js';
+  import { createStatusRefresh, runSyncAction, type SyncActions } from '../map-sync/sync-actions.js';
   import { reloadLibrary } from '../map-library/library.svelte.js';
   import {
     addMap,
@@ -18,7 +18,7 @@
   const status = $derived(learnableMetaPlugin.status);
   let mapName = $state('');
   let mapId = $state('');
-  const actions = $state<SyncActions>({ busy: false, message: null });
+  let actions = $state<SyncActions>({ busy: false, message: null });
 
   const available = $derived(status?.available !== false);
   const enabled = $derived(Boolean(status?.enabled));
@@ -80,23 +80,15 @@
     if (reloadAfter || completed) await reloadLibrary();
   }
 
-  async function refreshStatus() {
-    try {
-      await accept(await getStatus());
-    } catch {
-      actions.message = {
-        text: 'Start the OhneGuessr app to use Learnable Meta sync.',
-        error: true
-      };
-      publishLearnableMetaStatus({
-        available: false,
-        enabled: false,
-        hasKey: false,
-        running: false,
-        maps: []
-      });
-    }
-  }
+  const refreshStatus = createStatusRefresh(getStatus, accept, () => {
+    publishLearnableMetaStatus({
+      available: false,
+      enabled: false,
+      hasKey: false,
+      running: false,
+      maps: []
+    });
+  });
 
   async function addLearnableMap() {
     const name = mapName.trim();
@@ -124,7 +116,7 @@
       provider="Learnable Meta"
       {status}
       account={hasKey ? 'API key saved locally' : ''}
-      {actions}
+      bind:actions
       refresh={refreshStatus}
       saveKey={(key) => saveKey(key).then(accept)}
       forgetKey={() => forgetKey().then(accept)}
@@ -178,7 +170,7 @@
   </div>
   <InfoLink
     class="sync-info-link"
-    href="https://github.com/ohne-b/OhneGuessr#learnable-meta-sync"
+    href="https://github.com/ohne-b/OhneGuessr/blob/main/docs/usage.md#learnable-meta"
     label="Open the Learnable Meta sync guide on GitHub"
   />
 </div>

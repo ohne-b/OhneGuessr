@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FinalRoundButton from '../../features/game/FinalRoundButton.svelte';
   import { init } from './setup.js';
   import { trackGamePresence } from '../../features/discord-presence/game.svelte.js';
   import LoadingOverlay from '../../features/game/LoadingOverlay.svelte';
@@ -32,7 +33,8 @@
   import { pluginHudButtons } from '../../extensions/host.svelte.js';
   import { onSettingsChanged } from '../../features/settings/store.svelte.js';
 
-  trackGamePresence();
+  let { mapID }: { mapID: string } = $props();
+
   const currentResult = $derived(gameState.results[gameState.round] ?? null);
   const modeActive = $derived(Boolean(gameMode.current));
   const modeComponents = $derived(gameMode.current?.components);
@@ -69,11 +71,12 @@
   }
 
   onMount(() => {
+    trackGamePresence(mapID);
     const stopThemeSync = onSettingsChanged(() => { void syncGameWindowTheme(); });
     void (async () => {
       await syncGameWindowTheme();
-      gameReady(new URLSearchParams(location.search).get('map') || '');
-      await init();
+      gameReady(mapID);
+      await init(mapID);
     })();
     return stopThemeSync;
   });
@@ -195,19 +198,10 @@
       </p>
       <div id="finalRounds" class="final-rounds">
         {#each gameState.results as result, index}
-          <button type="button" class="final-round"
-                  class:selected={ui.selectedFinalRound === index}
-                  aria-pressed={ui.selectedFinalRound === index}
-                  title={ui.selectedFinalRound === index ? 'Show all rounds' : `Show round ${index + 1}`}
-                  onkeydown={(event) => event.stopPropagation()}
-                  onclick={(event) => {
-                    if (event.detail) event.currentTarget.blur();
-                    selectFinalRound(index);
-                  }}>
-            <span class="fr-no">{index + 1}</span>
+          <FinalRoundButton {index} selectedRound={ui.selectedFinalRound} onselect={selectFinalRound}>
             <span class="fr-dist">{result.distKm == null ? '—' : formatDistance(result.distKm)}</span>
             <span class="fr-pts">{result.points}</span>
-          </button>
+          </FinalRoundButton>
         {/each}
       </div>
     {/if}

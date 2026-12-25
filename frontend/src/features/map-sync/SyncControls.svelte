@@ -5,7 +5,7 @@
 
   let {
     provider, account, status, refresh, saveKey, forgetKey, sync,
-    actions,
+    actions = $bindable(),
     keyProgress = 'Saving API key…', syncProgress = 'Starting synchronization…'
   }: {
     provider: string;
@@ -56,12 +56,20 @@
     }
   }
 
+  onMount(async () => {
+    actions.busy = true;
+    try {
+      await refresh();
+    } finally {
+      actions.busy = false;
+    }
+  });
+
   $effect(() => {
-    if (!status?.running) return;
+    if (actions.busy || !status?.running) return;
     const timer = window.setTimeout(() => void refresh(), 650);
     return () => window.clearTimeout(timer);
   });
-  onMount(() => { void refresh(); });
 </script>
 
 <div class="sync-account-row" class:hidden={!hasKey}>

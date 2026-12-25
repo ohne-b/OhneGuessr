@@ -3,8 +3,7 @@ import { gameMode } from '../game/game-mode.svelte.js';
 import { settings, state } from '../game/state.svelte.js';
 import { setDiscordGame } from './client.js';
 
-export function trackGamePresence() {
-  const mapID = new URLSearchParams(location.search).get('map');
+export function trackGamePresence(mapID: string) {
   const mode = gameMode.current?.id ?? '';
   if (!mapID || (mode !== '' && mode !== 'country-streak')) return;
   const playing = $derived(state.phase !== 'booting' && state.phase !== 'empty' && state.phase !== 'error');

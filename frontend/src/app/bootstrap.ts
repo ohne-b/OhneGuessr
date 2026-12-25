@@ -14,8 +14,6 @@ try { localStorage.removeItem('ohneguessr.game'); } catch { /* storage unavailab
 
 const route = parseRoute(location.search);
 const target = document.getElementById('app')!;
-const params = new URLSearchParams(location.search);
-const challengeID = params.get('view') === 'game' ? params.get('challenge')?.trim() || '' : '';
 
 async function setupMapSources() {
   const [{ setupMapMakingApp }, { setupLearnableMetaMapSource }] = await Promise.all([
@@ -26,23 +24,22 @@ async function setupMapSources() {
   setupLearnableMetaMapSource();
 }
 
-if (route.view === 'game' || challengeID) {
+if (route.view === 'game') {
   await Promise.all([import('./app.css'), setupMapSources()]);
   const { setupChallengeGame } = await import('../features/challenges/setup.js');
-  const partyID = params.get('party')?.trim();
-  setupChallengeGame(partyID ? '' : challengeID);
-  if (partyID) {
+  setupChallengeGame(route.mode === 'challenge' ? route.challenge : '');
+  if (route.mode === 'local-party') {
     await import('./launcher/launcher.css');
     const { setupLocalPartyHost } = await import('../features/local-party/host-game.js');
-    setupLocalPartyHost(partyID);
-  } else if (!challengeID && params.get('mode')?.trim() === 'country-streak') {
+    setupLocalPartyHost(route.party);
+  } else if (route.mode === 'country-streak') {
     const { installCountryStreakGame } = await import(
       '../features/country-streak/game.svelte.js'
     );
     installCountryStreakGame();
   }
   const { default: GameApp } = await import('./game/GameApp.svelte');
-  mount(GameApp, { target });
+  mount(GameApp, { target, props: { mapID: route.map } });
 } else if (route.view === 'party') {
   await Promise.all([import('./app.css'), import('./launcher/launcher.css')]);
   document.title = '';
