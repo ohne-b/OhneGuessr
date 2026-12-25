@@ -119,6 +119,8 @@
     const guess = guessMap?.guess;
     if (!guess || party?.phase !== 'guessing' || party.locked || pendingGuess) return;
     const round = party.round;
+    // Clicks on a repeated world can fall outside the host's [-180, 180] range.
+    const lng = guess.lng - 360 * Math.round(guess.lng / 360);
     const controller = new AbortController();
     pendingGuess = controller;
     error = '';
@@ -126,7 +128,7 @@
       const next = await request<PartyGuestState>('/api/guess', {
         method: 'POST',
         signal: controller.signal,
-        body: JSON.stringify({ round, lat: guess.lat, lng: guess.lng })
+        body: JSON.stringify({ round, lat: guess.lat, lng })
       });
       if (pendingGuess === controller) await applyState(next);
     } catch (reason) {
