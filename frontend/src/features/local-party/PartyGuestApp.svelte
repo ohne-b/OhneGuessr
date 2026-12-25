@@ -15,14 +15,13 @@
   let color = $state('');
   let error = $state('');
   let connectionLost = $state(false);
-  let busy = $state(false);
+  let joining = $state(false);
+  let pendingGuess = $state.raw<AbortController | null>(null);
   let hasGuess = $state(false);
   let now = $state(Date.now());
   let guessMap = $state.raw<GuessMap>();
   let resultMap: ReturnType<typeof createRevealMaps>['resultMap'];
   let events: EventSource | null = null;
-  let mapRound = -2;
-  let resultRound = -2;
 
   const availableColors = $derived(party?.colors?.filter((item) => item.available) || []);
   const theme = $derived(normalizeLauncherTheme(party?.theme));
@@ -43,12 +42,16 @@
   }
 
   async function applyState(next: PartyGuestState) {
+    const previous = party;
+    const phaseOrRoundChanged = previous?.phase !== next.phase || previous.round !== next.round;
+    // The event stream can confirm the guess or start a new round before the POST finishes.
+    if (party?.phase === 'guessing' && (phaseOrRoundChanged || next.locked)) {
+      pendingGuess?.abort();
+      pendingGuess = null;
+      error = '';
+    }
     applyAccentColor(next.accentColor);
     party = next;
-    if (next.phase === 'lobby') {
-      mapRound = -2;
-      resultRound = -2;
-    }
     if (next.color) color = next.color;
     else if (!next.colors?.some((item) => item.value === color && item.available)) {
       color = next.colors?.find((item) => item.available)?.value || '';
@@ -62,9 +65,8 @@
     }
     await tick();
     if (next.phase === 'guessing') {
-      guessMap ||= new GuessMap('partyGuessMap', placeGuess, next.mapStyle);
-      if (mapRound !== next.round) {
-        mapRound = next.round;
+      guessMap ||= new GuessMap('partyGuessMap', placeGuess, next.mapStyle, { navigation: true });
+      if (phaseOrRoundChanged) {
         hasGuess = false;
         guessMap!.reset();
       }
@@ -76,11 +78,10 @@
       }
       guessMap!.resize();
     }
-    if (next.phase === 'result' && next.result && resultRound !== next.round) {
+    if (next.phase === 'result' && next.result && (phaseOrRoundChanged || !previous?.result)) {
       if (!resultMap) {
         ({ resultMap } = createRevealMaps('partyRevealMap', 'partyFinalMap', next.mapStyle));
       }
-      resultRound = next.round;
       if (next.mapStyle) resultMap.setStyle(next.mapStyle);
       if (next.color) resultMap.setAccent(next.color);
       resultMap.show({
@@ -91,8 +92,8 @@
   }
 
   async function joinParty() {
-    if (busy) return;
-    busy = true;
+    if (joining) return;
+    joining = true;
     error = '';
     try {
       await applyState(await request<PartyGuestState>('/api/join', {
@@ -105,7 +106,7 @@
         await applyState(await request<PartyGuestState>(`/api/state?join=${encodeURIComponent(join)}`));
       } catch { /* retain the useful join error */ }
     } finally {
-      busy = false;
+      joining = false;
     }
   }
 
@@ -116,20 +117,26 @@
 
   async function lockGuess() {
     const guess = guessMap?.guess;
-    if (!guess || !party || party.locked || busy) return;
+    if (!guess || party?.phase !== 'guessing' || party.locked || pendingGuess) return;
     const round = party.round;
-    busy = true;
+    // Clicks on a repeated world can fall outside the host's [-180, 180] range.
+    const lng = guess.lng - 360 * Math.round(guess.lng / 360);
+    const controller = new AbortController();
+    pendingGuess = controller;
     error = '';
     try {
       const next = await request<PartyGuestState>('/api/guess', {
         method: 'POST',
-        body: JSON.stringify({ round, lat: guess.lat, lng: guess.lng })
+        signal: controller.signal,
+        body: JSON.stringify({ round, lat: guess.lat, lng })
       });
-      if (party?.phase === 'guessing' && party.round === round) await applyState(next);
+      if (pendingGuess === controller) await applyState(next);
     } catch (reason) {
-      error = reason instanceof Error ? reason.message : 'Could not lock that guess.';
+      if (pendingGuess === controller) {
+        error = reason instanceof Error ? reason.message : 'Could not lock that guess.';
+      }
     } finally {
-      busy = false;
+      if (pendingGuess === controller) pendingGuess = null;
     }
   }
 
@@ -140,6 +147,8 @@
       .catch((reason) => { error = reason instanceof Error ? reason.message : 'This party link is unavailable.'; });
     return () => {
       clearInterval(clock);
+      pendingGuess?.abort();
+      pendingGuess = null;
       events?.close();
     };
   });
@@ -174,8 +183,8 @@
             {/each}
           </div>
         </fieldset>
-        <button class="party-primary" disabled={busy || !username.trim() || !color || !availableColors.length}>
-          {busy ? 'Joining…' : 'Join'}
+        <button class="party-primary" disabled={joining || !username.trim() || !color || !availableColors.length}>
+          {joining ? 'Joining…' : 'Join'}
         </button>
       {/if}
       {#if error}<p class="party-error" role="alert">{error}</p>{/if}
@@ -189,17 +198,33 @@
     </section>
   {:else if party.phase === 'guessing'}
     <section class="party-phone-game">
-      <div class="party-phone-round">
-        <span>Round {party.round + 1}{party.rounds ? ` / ${party.rounds}` : ''}</span>
-        {#if party.deadline}<b class:low={remaining <= 10}>{timerText}</b>{/if}
+      <div class="party-phone-round party-map-surface">
+        <strong>Round {party.round + 1}{#if party.rounds} <span>/ {party.rounds}</span>{/if}</strong>
+        {#if party.rounds}
+          <div class="party-phone-progress" aria-hidden="true"
+               class:segmented={party.rounds <= 10} style:--rounds={party.rounds}>
+            <div style:width={`${100 * (party.round + 1) / party.rounds}%`}></div>
+          </div>
+        {/if}
       </div>
-      {#if party.locked}<div class="party-map-lock"><b>Guess locked</b><span>Waiting for everyone else.</span></div>{/if}
-      <div class="party-phone-actions">
-        <button class="party-primary" style={`--player-color:${party.color}`}
-                disabled={busy || party.locked || !hasGuess} onclick={lockGuess}>
-          {party.locked ? 'Locked' : busy ? 'Locking…' : 'Guess'}
+      {#if party.deadline}
+        <b class="party-phone-timer party-map-surface" class:low={remaining <= 10}>{timerText}</b>
+      {/if}
+      {#if party.locked}
+        <div class="party-map-lock party-map-surface" role="status">
+          <strong>Guess locked</strong>
+          <span>Waiting for everyone else.</span>
+        </div>
+      {:else}
+        <button class="party-world-view party-map-surface" aria-label="World view" title="World view"
+                disabled={!!pendingGuess} onclick={() => guessMap?.resetView()}>
+          <span class="svg-icon party-world-icon" aria-hidden="true"></span>
         </button>
-      </div>
+        <button class="party-lock-guess" disabled={!!pendingGuess || !hasGuess} onclick={lockGuess}>
+          <span class="svg-icon party-lock-icon" aria-hidden="true"></span>
+          {pendingGuess ? 'Locking…' : 'Lock in guess'}
+        </button>
+      {/if}
     </section>
   {:else if party.phase === 'scoring'}
     <section class="party-guest-card party-guest-center">
@@ -229,6 +254,7 @@
   {/if}
 
   <div id="partyGuessMap" class="party-phone-map party-persistent-map"
+       inert={!!pendingGuess || party?.locked}
        class:hidden={party?.phase !== 'guessing'}></div>
   <div id="partyRevealMap" class="party-phone-map party-persistent-map"
        class:hidden={party?.phase !== 'result'}></div>

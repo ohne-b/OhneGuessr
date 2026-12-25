@@ -206,6 +206,12 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 
 /* Phone guest */
 .party-guest.launcher-shell {
+  --phone-left: calc(14px + env(safe-area-inset-left));
+  --phone-right: calc(14px + env(safe-area-inset-right));
+  --phone-bottom: calc(14px + env(safe-area-inset-bottom));
+  --phone-controls-bottom: calc(var(--phone-bottom) + 70px);
+  --phone-surface: #0e191bed;
+  --phone-green: #63f4a1;
   position: fixed;
   inset: 0;
   display: block;
@@ -269,71 +275,156 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 .party-join-form .party-primary { width: 100%; }
 
 .party-persistent-map { position: fixed; z-index: 1; left: 0; right: 0; }
-#partyGuessMap { top: 0; bottom: calc(94px + env(safe-area-inset-bottom)); }
+#partyGuessMap { inset: 0; }
 #partyRevealMap { top: 0; bottom: calc(184px + env(safe-area-inset-bottom)); }
 .party-phone-game,
 .party-phone-result { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 
-.party-phone-round {
-  position: fixed;
-  z-index: 4;
-  top: calc(12px + env(safe-area-inset-top));
-  left: 50%;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 8px 12px;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--launcher-surface) 90%, transparent);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  font-size: 12px;
+.party-map-surface,
+#partyGuessMap .maplibregl-ctrl-group {
+  color: #f7fbf9;
+  background: var(--phone-surface);
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  box-shadow: var(--hud-shadow);
+}
+.party-phone-round,
+.party-phone-timer {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  padding: 9px 15px 10px;
+  font-size: 15px;
+  letter-spacing: -0.3px;
   white-space: nowrap;
 }
-.party-phone-round b { font-variant-numeric: tabular-nums; }
-.party-phone-round b.low { color: var(--launcher-error); }
+.party-phone-round { left: var(--phone-left); }
+.party-phone-round strong { font-weight: 800; }
+.party-phone-round span { color: #abc0c0; font-size: 13px; font-weight: 650; }
+.party-phone-progress {
+  margin-top: 6px;
+  height: 3px;
+  background: #f4ffff38;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.party-phone-progress.segmented {
+  mask: linear-gradient(to right, #000 calc(100% - 3px), transparent 0) 0 0 / calc(100% / var(--rounds)) 100%;
+}
+.party-phone-progress div { height: 100%; background: var(--phone-green); }
+.party-phone-timer { right: var(--phone-right); font-variant-numeric: tabular-nums; }
+.party-phone-timer.low { color: #ff9090; }
 
-.party-phone-actions {
-  position: fixed;
-  z-index: 4;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  align-content: center;
-  height: calc(94px + env(safe-area-inset-bottom));
-  padding: 12px 16px calc(10px + env(safe-area-inset-bottom));
-  background: var(--launcher-main);
+.party-phone-game button.party-lock-guess {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: var(--phone-bottom);
+  left: var(--phone-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  color: #0c2017;
+  background: var(--phone-green);
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #082a2538;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
   pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.party-lock-icon { --icon-url: url("./icon/lock.svg"); width: 20px; height: 20px; }
+.party-phone-game .party-lock-guess:disabled { background: #c1e3d2; color: #485e55; cursor: default; }
+.party-lock-guess:enabled:active { transform: scale(0.98); }
+.party-phone-game button:focus-visible,
+#partyGuessMap button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
+}
+
+.party-world-view {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: var(--phone-controls-bottom);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.party-world-icon { --icon-url: url("./icon/world.svg"); width: 22px; height: 22px; }
+#partyGuessMap .maplibregl-ctrl-group {
+  margin: 0 var(--phone-right) calc(var(--phone-controls-bottom) + 56px) 0;
+  border-radius: 24px;
+  overflow: hidden;
+}
+#partyGuessMap .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 45px;
+  border-radius: 0;
+  border-color: #ffffff20;
+  color: inherit;
+  touch-action: manipulation;
+}
+#partyGuessMap .maplibregl-ctrl-icon { filter: brightness(0) invert(1); background-size: 36px; }
+#partyGuessMap .maplibregl-ctrl-scale {
+  margin: 0 0 var(--phone-controls-bottom) var(--phone-left);
+  color: #132d38;
+  border-color: currentColor;
   text-align: center;
+  pointer-events: none;
 }
-.party-phone-actions .party-primary {
-  color: #fff;
-  background: var(--player-color);
-  text-shadow: 0 1px 3px #000;
+#partyGuessMap .maplibregl-ctrl-attrib {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: env(safe-area-inset-bottom);
+  width: max-content;
+  max-width: calc(100vw - var(--phone-left) - var(--phone-right));
+  background: #fffe;
+  color: #233039;
+  font: 10px/13px Arial, sans-serif;
 }
-.party-phone-actions .party-primary:hover {
-  background: var(--player-color);
-  filter: brightness(1.08);
+#partyGuessMap:has(.maplibregl-canvas:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #132d38, inset 0 0 0 5px white;
+}
+#partyGuessMap[inert] .maplibregl-ctrl-group,
+#partyGuessMap[inert] .maplibregl-ctrl-scale { display: none; }
+
+@media (max-height: 450px) and (min-width: 480px) {
+  .party-phone-game button.party-lock-guess { left: auto; width: min(250px, 48%); height: 46px; }
+  .party-world-view { left: var(--phone-left); right: auto; bottom: var(--phone-bottom); }
+  #partyGuessMap .maplibregl-ctrl-scale { display: none; }
+  #partyGuessMap .maplibregl-ctrl-bottom-right { left: var(--map-overscan); }
+  #partyGuessMap .maplibregl-ctrl-group {
+    float: left;
+    display: flex;
+    margin: 0 0 var(--phone-bottom) calc(var(--phone-left) + 56px);
+  }
+  #partyGuessMap .maplibregl-ctrl-group button + button { border-top: 0; border-left: 1px solid #ffffff20; }
 }
 
 .party-map-lock {
-  position: fixed;
-  z-index: 5;
-  top: 0;
-  right: 0;
-  bottom: calc(94px + env(safe-area-inset-bottom));
-  left: 0;
+  position: absolute;
+  left: 50%;
+  bottom: var(--phone-bottom);
+  transform: translateX(-50%);
   display: grid;
-  place-content: center;
-  gap: 4px;
-  background: color-mix(in srgb, var(--launcher-main) 72%, transparent);
-  backdrop-filter: blur(2px);
-  pointer-events: auto;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - var(--phone-left) - var(--phone-right));
+  padding: 10px 18px;
   text-align: center;
 }
-.party-map-lock b { font-size: 20px; }
-.party-map-lock span { color: var(--launcher-text-muted); font-size: 12px; }
+.party-map-lock span { color: #abc0c0; font-size: 13px; }
 
 .party-phone-result-card {
   position: fixed;
@@ -372,6 +463,17 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
   font-size: 11px;
   white-space: nowrap;
 }
+.party-phone-game ~ .party-connection,
+.party-phone-game ~ .party-floating-error {
+  top: calc(80px + env(safe-area-inset-top));
+  bottom: auto;
+  width: max-content;
+  max-width: calc(100% - var(--phone-left) - var(--phone-right));
+  white-space: normal;
+  background: var(--launcher-elevated);
+  pointer-events: none;
+}
+.party-phone-game ~ .party-connection + .party-floating-error { top: calc(120px + env(safe-area-inset-top)); }
 .party-floating-error {
   bottom: calc(104px + env(safe-area-inset-bottom));
   color: var(--launcher-error);

@@ -261,18 +261,33 @@ export class GuessMap {
   constructor(
     elId: string,
     onPlace: (point: Point, options: { submit: boolean }) => void,
-    styleKey = DEFAULT_MAP_STYLE_KEY
+    styleKey = DEFAULT_MAP_STYLE_KEY,
+    { navigation = false }: { navigation?: boolean } = {}
   ) {
     const container = document.getElementById(elId);
     if (!container) throw new Error(`Missing #${elId}`);
     this.container = container;
     const created = createMap(this.container, styleKey, {
-      attributionControl: false,
+      attributionControl: navigation ? { compact: false } : false,
+      keyboard: navigation,
       doubleClickZoom: false
     });
     this.map = created.map;
     this.styleKey = created.styleKey;
     this.accent = accentColor();
+
+    if (navigation) {
+      this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+      this.map.addControl(new maplibregl.ScaleControl({ maxWidth: 90 }), 'bottom-left');
+      this.map.keyboard.disableRotation();
+      const canvas = this.map.getCanvas();
+      canvas.setAttribute('aria-description', 'Use arrow keys to pan and Enter to place a guess at the center.');
+      canvas.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.repeat) {
+          onPlace(this.placeGuessAtCenter(), { submit: false });
+        }
+      });
+    }
 
     this.map.on('style.load', () => this.installGuessLayer());
     this.map.on('click', (event) => {
@@ -355,11 +370,15 @@ export class GuessMap {
     return this.guess!;
   }
 
+  resetView() {
+    this.map.stop();
+    this.map.jumpTo({ center: INITIAL_CENTER, zoom: INITIAL_ZOOM });
+  }
+
   reset() {
     this.guess = null;
     this.syncGuess();
-    this.map.stop();
-    this.map.jumpTo({ center: INITIAL_CENTER, zoom: INITIAL_ZOOM });
+    this.resetView();
   }
 }
 
