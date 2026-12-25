@@ -193,13 +193,17 @@
         <span>Round {party.round + 1}{party.rounds ? ` / ${party.rounds}` : ''}</span>
         {#if party.deadline}<b class:low={remaining <= 10}>{timerText}</b>{/if}
       </div>
-      {#if party.locked}<div class="party-map-lock"><b>Guess locked</b><span>Waiting for everyone else.</span></div>{/if}
-      <div class="party-phone-actions">
-        <button class="party-primary" style={`--player-color:${party.color}`}
-                disabled={busy || party.locked || !hasGuess} onclick={lockGuess}>
-          {party.locked ? 'Locked' : busy ? 'Locking…' : 'Guess'}
+      {#if party.locked}
+        <div class="party-map-lock" role="status">
+          <strong>Guess locked</strong>
+          <span>Waiting for everyone else.</span>
+        </div>
+      {:else}
+        <button class="party-lock-guess" disabled={busy || !hasGuess} onclick={lockGuess}>
+          <span class="svg-icon party-lock-icon" aria-hidden="true"></span>
+          {busy ? 'Locking…' : 'Lock in guess'}
         </button>
-      </div>
+      {/if}
     </section>
   {:else if party.phase === 'scoring'}
     <section class="party-guest-card party-guest-center">
@@ -229,6 +233,7 @@
   {/if}
 
   <div id="partyGuessMap" class="party-phone-map party-persistent-map"
+       inert={busy || party?.locked}
        class:hidden={party?.phase !== 'guessing'}></div>
   <div id="partyRevealMap" class="party-phone-map party-persistent-map"
        class:hidden={party?.phase !== 'result'}></div>

@@ -206,6 +206,11 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 
 /* Phone guest */
 .party-guest.launcher-shell {
+  --phone-left: calc(14px + env(safe-area-inset-left));
+  --phone-right: calc(14px + env(safe-area-inset-right));
+  --phone-bottom: calc(14px + env(safe-area-inset-bottom));
+  --phone-surface: #0e191bed;
+  --phone-green: #63f4a1;
   position: fixed;
   inset: 0;
   display: block;
@@ -269,7 +274,7 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 .party-join-form .party-primary { width: 100%; }
 
 .party-persistent-map { position: fixed; z-index: 1; left: 0; right: 0; }
-#partyGuessMap { top: 0; bottom: calc(94px + env(safe-area-inset-bottom)); }
+#partyGuessMap { inset: 0; }
 #partyRevealMap { top: 0; bottom: calc(184px + env(safe-area-inset-bottom)); }
 .party-phone-game,
 .party-phone-result { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
@@ -293,47 +298,57 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
 .party-phone-round b { font-variant-numeric: tabular-nums; }
 .party-phone-round b.low { color: var(--launcher-error); }
 
-.party-phone-actions {
-  position: fixed;
-  z-index: 4;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  align-content: center;
-  height: calc(94px + env(safe-area-inset-bottom));
-  padding: 12px 16px calc(10px + env(safe-area-inset-bottom));
-  background: var(--launcher-main);
+.party-phone-game button.party-lock-guess {
+  position: absolute;
+  right: var(--phone-right);
+  bottom: var(--phone-bottom);
+  left: var(--phone-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  color: #0c2017;
+  background: var(--phone-green);
+  border: 0;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px #082a2538;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
   pointer-events: auto;
-  text-align: center;
+  touch-action: manipulation;
+  cursor: pointer;
 }
-.party-phone-actions .party-primary {
-  color: #fff;
-  background: var(--player-color);
-  text-shadow: 0 1px 3px #000;
+.party-lock-icon { --icon-url: url("./icon/lock.svg"); width: 20px; height: 20px; }
+.party-phone-game .party-lock-guess:disabled { background: #c1e3d2; color: #485e55; cursor: default; }
+.party-lock-guess:enabled:active { transform: scale(0.98); }
+.party-phone-game button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -5px;
 }
-.party-phone-actions .party-primary:hover {
-  background: var(--player-color);
-  filter: brightness(1.08);
+
+@media (max-height: 450px) and (min-width: 480px) {
+  .party-phone-game button.party-lock-guess { left: auto; width: min(250px, 48%); height: 46px; }
 }
 
 .party-map-lock {
-  position: fixed;
-  z-index: 5;
-  top: 0;
-  right: 0;
-  bottom: calc(94px + env(safe-area-inset-bottom));
-  left: 0;
+  position: absolute;
+  left: 50%;
+  bottom: var(--phone-bottom);
+  transform: translateX(-50%);
   display: grid;
-  place-content: center;
-  gap: 4px;
-  background: color-mix(in srgb, var(--launcher-main) 72%, transparent);
-  backdrop-filter: blur(2px);
-  pointer-events: auto;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(100% - var(--phone-left) - var(--phone-right));
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: var(--phone-surface);
+  color: #f7fbf9;
+  box-shadow: var(--hud-shadow);
   text-align: center;
 }
-.party-map-lock b { font-size: 20px; }
-.party-map-lock span { color: var(--launcher-text-muted); font-size: 12px; }
+.party-map-lock span { color: #abc0c0; font-size: 13px; }
 
 .party-phone-result-card {
   position: fixed;
@@ -372,6 +387,17 @@ body.game-mode-host .final-card { width: min(88vw, 370px); }
   font-size: 11px;
   white-space: nowrap;
 }
+.party-phone-game ~ .party-connection,
+.party-phone-game ~ .party-floating-error {
+  top: calc(80px + env(safe-area-inset-top));
+  bottom: auto;
+  width: max-content;
+  max-width: calc(100% - var(--phone-left) - var(--phone-right));
+  white-space: normal;
+  background: var(--launcher-elevated);
+  pointer-events: none;
+}
+.party-phone-game ~ .party-connection + .party-floating-error { top: calc(120px + env(safe-area-inset-top)); }
 .party-floating-error {
   bottom: calc(104px + env(safe-area-inset-bottom));
   color: var(--launcher-error);
