@@ -7,7 +7,7 @@ tool github.com/wailsapp/wails/v3/cmd/wails3
 require (
 	github.com/Microsoft/go-winio v0.6.4
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
-	github.com/wailsapp/wails/v3 v3.1.0 // Keep a stable pin so Dependabot skips prereleases.
+	github.com/wailsapp/wails/v3 v3.2.0 // Keep a stable pin so Dependabot skips prereleases.
 )
 
 require (
@@ -55,7 +55,7 @@ require (
 	github.com/dlclark/regexp2 v1.11.5 // indirect
 	github.com/dominikbraun/graph v0.23.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
-	github.com/ebitengine/purego v0.11.1 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/erikgeiser/coninput v0.0.0-20211004153227-1c3628e74d0f // indirect
 	github.com/fatih/color v1.18.0 // indirect
