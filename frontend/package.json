@@ -14,16 +14,16 @@
     "build": "npm run check && vite build"
   },
   "dependencies": {
-    "@wailsio/runtime": "3.1.0",
-    "maplibre-gl": "6.23.0",
-    "svelte": "5.61.1"
+    "@wailsio/runtime": "3.2.0",
+    "maplibre-gl": "6.23.1",
+    "svelte": "5.63.0"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@types/google.maps": "3.67.1",
-    "svelte-check": "4.8.1",
+    "svelte-check": "4.8.2",
     "typescript": "6.0.3",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "^5.1.2"
   }
 }
